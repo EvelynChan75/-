@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❄️ 名古屋 8 天 7 夜之旅 (2027/01/26 ~ 2027/02/02)</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* 清新冰雪淺灰藍背景，還原原本乾淨舒適視覺 */
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EEF4F8;
+      background-image: radial-gradient(circle at 20% 10%, #ffffff 0%, #EEF4F8 55%, #E1ECF4 100%);
+      color: #1E293B;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-rounded {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 滿版冬日飄雪 Canvas（不阻擋滑鼠點擊） */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* 頂部深藍圓角 Hero 卡片 */
+    .hero-card {
+      background: linear-gradient(135deg, #163663 0%, #1F4985 55%, #285CA3 100%);
+      border-radius: 24px;
+      box-shadow: 0 12px 28px rgba(22, 54, 99, 0.22);
+    }
+
+    /* 行程白色圓角卡片 ＋ 左側 4px 深藍實線邊框（還原原版設計） */
+    .itinerary-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border-left: 4px solid #163663;
+      box-shadow: 0 4px 14px rgba(15, 38, 70, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .itinerary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 38, 70, 0.1);
+    }
+
+    /* 隱藏水平捲軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Snoopy & Olaf 動畫關鍵影格 */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes happyJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(3px) scale(1.06, 0.94); }
+      55% { transform: translateY(-16px) scale(0.96, 1.05); }
+      80% { transform: translateY(0) scale(1.03, 0.97); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    @keyframes earWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    @keyframes scarfFlutter {
+      0%, 100% { transform: skewX(0deg) rotate(0deg); }
+      50% { transform: skewX(-6deg) rotate(4deg); }
+    }
+
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-44px) scale(1.3); }
+    }
+
+    .anim-bob {
+      animation: gentleBob 3.1s ease-in-out infinite;
+    }
+    .anim-bob-delay {
+      animation: gentleBob 3.5s ease-in-out 0.6s infinite;
+    }
+    .anim-jump {
+      animation: happyJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+    .anim-wave {
+      transform-origin: 35px 78px;
+      animation: waveArm 2.1s ease-in-out infinite;
+    }
+    .anim-ear {
+      transform-origin: 48px 46px;
+      animation: earWiggle 2.7s ease-in-out infinite;
+    }
+    .anim-scarf {
+      transform-origin: 62px 72px;
+      animation: scarfFlutter 2.5s ease-in-out infinite;
+    }
+    .anim-blink {
+      transform-origin: center;
+      animation: blinkEyes 4.5s infinite;
+    }
+
+    .heart-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUpFade 1.2s ease-out forwards;
+      z-index: 50;
+    }
+
+    .checklist-item input:checked + span {
+      text-decoration: line-through;
+      color: #94A3B8;
+    }
+  </style>
+</head>
+<body class="antialiased pb-20">
+
+  <!-- 滿版細緻冬日飄雪 Canvas -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 右上角飄雪模式切換浮動鈕 -->
+  <div class="fixed top-3 right-3 z-50">
+    <button id="snow-toggle-btn" onclick="cycleSnowMode()"
+      class="bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#163663] flex items-center gap-1.5 hover:bg-white transition active:scale-95 shadow-md cursor-pointer">
+      <span id="snow-icon">❄️</span>
+      <span id="snow-label">飄雪：浪漫標準</span>
+    </button>
+  </div>
+
+  <!-- 主版面容器（精巧單欄置中，手機與電腦皆完美適配） -->
+  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-11 sm:pt-8">
+
+    <!-- ==================== 頂部深藍圓角 Hero 卡片 ==================== -->
+    <header class="hero-card p-6 sm:p-7 text-white relative overflow-hidden mb-5">
+      <!-- 柔和光暈裝飾 -->
+      <div class="absolute -top-12 -right-12 w-44 h-44 bg-sky-300/15 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-12 w-44 h-44 bg-blue-300/15 rounded-full blur-2xl pointer-events-none"></div>
+
+      <!-- 標題區（還原置中大標題與膠囊副標） -->
+      <div class="text-center relative z-10">
+        <h1 class="text-2xl sm:text-3xl font-black tracking-wide flex items-center justify-center gap-2 drop-shadow-sm">
+          <span>❄️</span>
+          <span>名古屋 8 天 7 夜之旅</span>
+        </h1>
+        <p class="mt-1.5 text-sky-100 text-sm sm:text-base font-medium tracking-wider font-rounded">
+          2027/01/26 ~ 2027/02/02
+        </p>
+        <div class="mt-2.5 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-medium text-sky-50">
+          <span>冬日雪景 &amp; 親子長輩同遊（家族 9 人）</span>
+        </div>
+
+        <!-- 兩組航班摘要小膠囊 -->
+        <div class="mt-3 flex flex-wrap justify-center gap-1.5 text-[11px] sm:text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-rose-500/25 border border-rose-300/30 text-rose-100">
+            ✈️ 第一組(3大1小)：1/26 星宇去 ～ 2/02 星宇回
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/30 text-amber-100">
+            ✈️ 第二組(2長輩3成人)：1/27 國泰去 ～ 1/31 國泰回
+          </span>
+        </div>
+      </div>
+
+      <!-- Snoopy & Olaf（歐拉夫）雪地互動舞台 -->
+      <div class="mt-4 pt-3 border-t border-white/15 flex flex-col items-center relative z-10">
+        <!-- 互動對話氣泡 -->
+        <div id="mascot-speech"
+          class="mb-1 px-3.5 py-1.5 rounded-2xl bg-white text-[#163663] text-xs font-bold shadow-md relative transition-all duration-300 max-w-[270px] text-center">
+          點點 Snoopy 和 Olaf！查看旅行小提醒 ⛄
+          <div class="w-2.5 h-2.5 bg-white rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2"></div>
+        </div>
+
+        <!-- Snoopy & Olaf 原創動態 SVG -->
+        <div id="mascot-stage" onclick="interactMascots(event)"
+          class="relative cursor-pointer select-none px-4 pt-1 pb-0 rounded-2xl hover:bg-white/5 transition"
+          title="點擊 Snoopy 與 Olaf 互動！">
+          <svg width="240" height="132" viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+            <!-- 雪地小丘底座 -->
+            <ellipse cx="120" cy="122" rx="112" ry="10" fill="#E0F2FE" fill-opacity="0.92"/>
+            <ellipse cx="120" cy="124" rx="95" ry="6" fill="#BAE6FD" fill-opacity="0.75"/>
+
+            <!-- ==================== 左側：SNOOPY（戴紅色毛線帽與紅圍巾） ==================== -->
+            <g id="snoopy-char" class="anim-bob">
+              <!-- 身體 -->
+              <path d="M55 74 C44 74, 41 96, 46 112 C49 118, 69 118, 72 112 C77 96, 73 74, 55 74 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+              <!-- 雙腳 -->
+              <ellipse cx="50" cy="117" rx="9" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+              <ellipse cx="68" cy="117" rx="9" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+              
+              <!-- 揮手的左手 -->
+              <g class="anim-wave">
+                <path d="M45 80 C32 74, 26 62, 32 57 C37 53, 45 64, 49 74" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+              <!-- 右手 -->
+              <path d="M72 80 C80 86, 81 97, 75 100 C71 102, 68 94, 68 87" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- 紅色冬日圍巾 -->
+              <g class="anim-scarf">
+                <path d="M66 70 L78 88 L70 92 L61 74 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+              </g>
+              <rect x="46" y="65" width="26" height="8.5" rx="4.2" fill="#EF4444" stroke="#1E293B" stroke-width="2.1"/>
+              <line x1="53" y1="65" x2="53" y2="73.5" stroke="#FCA5A5" stroke-width="1.5"/>
+              <line x1="63" y1="65" x2="63" y2="73.5" stroke="#FCA5A5" stroke-width="1.5"/>
+
+              <!-- 頭部（側面圓吻輪廓） -->
+              <path d="M44 39 C44 24, 65 21, 74 32 C84 33, 93 40, 92 50 C91 59, 80 64, 69 64 C55 64, 44 56, 44 39 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+              <!-- 黑色大鼻子 -->
+              <ellipse cx="91" cy="44" rx="4.6" ry="3.6" fill="#1E293B"/>
+              <!-- 微笑嘴巴 -->
+              <path d="M74 56 Q82 58 88 53" stroke="#1E293B" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- 眼睛（眨眼動畫） -->
+              <g class="anim-blink">
+                <ellipse cx="70" cy="41" rx="2.3" ry="3.3" fill="#1E293B"/>
+              </g>
+              <!-- 眉毛 -->
+              <path d="M66 34 Q70 32 73 34" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <!-- 經典黑色垂耳 -->
+              <path d="M51 40 C43 42, 41 60, 48 63 C54 65, 58 53, 56 42 Z" fill="#1E293B"/>
+              <!-- 紅色毛線帽 + 白色毛球 -->
+              <path d="M46 30 C48 16, 68 14, 73 28 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2.1" stroke-linejoin="round"/>
+              <rect x="44" y="26" width="31" height="5.8" rx="2.9" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+              <circle cx="58" cy="14" r="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+            </g>
+
+            <!-- ==================== 右側：OLAF 歐拉夫（胖嘟嘟兄弟＋藍色毛線帽＋藍圍巾） ==================== -->
+            <g id="olaf-char" class="anim-bob-delay" transform="translate(110, 0)">
+              <!-- 胖嘟嘟圓滾滾身體 -->
+              <path d="M38 69 C20 71, 16 99, 24 112 C30 119, 64 119, 70 112 C78 99, 74 71, 56 69 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+              <!-- 肚子小圓弧線條 -->
+              <path d="M35 95 Q47 101 59 95" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- 雙腳 -->
+              <ellipse cx="34" cy="117" rx="10" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+              <ellipse cx="60" cy="117" rx="10" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+
+              <!-- 左右小短手 -->
+              <path d="M23 80 C14 85, 14 96, 21 98 C25 99, 27 91, 27 85" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.1"/>
+              <path d="M71 80 C81 74, 87 64, 82 59 C77 55, 69 65, 66 74" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.1"/>
+
+              <!-- 冰晶藍冬日圍巾 -->
+              <g class="anim-scarf">
+                <path d="M32 69 L22 87 L31 91 L39 73 Z" fill="#0EA5E9" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+              </g>
+              <rect x="29" y="64" width="36" height="8.5" rx="4.2" fill="#0EA5E9" stroke="#1E293B" stroke-width="2.1"/>
+              <line x1="38" y1="64" x2="38" y2="72.5" stroke="#BAE6FD" stroke-width="1.5"/>
+              <line x1="54" y1="64" x2="54" y2="72.5" stroke="#BAE6FD" stroke-width="1.5"/>
+
+              <!-- Olaf 圓圓大頭 -->
+              <ellipse cx="47" cy="44" rx="22" ry="19" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
+              
+              <!-- 黑色大垂耳（左耳微晃） -->
+              <g class="anim-ear">
+                <path d="M26 38 C18 41, 17 59, 24 62 C30 64, 32 51, 30 41 Z" fill="#1E293B"/>
+              </g>
+              <path d="M68 38 C76 41, 77 59, 70 62 C64 64, 62 51, 64 41 Z" fill="#1E293B"/>
+
+              <!-- Olaf 招牌呆萌半閉睡眼與雙眼 -->
+              <g class="anim-blink">
+                <ellipse cx="39" cy="41" rx="2.4" ry="3.1" fill="#1E293B"/>
+                <ellipse cx="55" cy="41" rx="2.4" ry="3.1" fill="#1E293B"/>
+                <line x1="35" y1="39.5" x2="43" y2="39.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                <line x1="51" y1="39.5" x2="59" y2="39.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+              </g>
+
+              <!-- 粉紅腮紅 -->
+              <ellipse cx="33" cy="47" rx="3.4" ry="1.9" fill="#FDA4AF" fill-opacity="0.75"/>
+              <ellipse cx="61" cy="47" rx="3.4" ry="1.9" fill="#FDA4AF" fill-opacity="0.75"/>
+
+              <!-- Olaf 招牌圓圓大黑鼻子 -->
+              <ellipse cx="47" cy="47" rx="6" ry="4.4" fill="#1E293B"/>
+              <ellipse cx="45" cy="45.5" rx="2" ry="1.1" fill="#FFFFFF" fill-opacity="0.65"/>
+
+              <!-- 憨厚微笑 -->
+              <path d="M41 55 Q47 59 53 55" stroke="#1E293B" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+              <!-- Olaf 招牌藍色條紋毛線帽 + 絨球 -->
+              <path d="M27 30 C29 14, 65 14, 67 30 Z" fill="#0284C7" stroke="#1E293B" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M30 23 Q47 19 64 23" stroke="#7DD3FC" stroke-width="2.4" fill="none"/>
+              <rect x="25" y="27" width="44" height="6" rx="3" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>
+              <circle cx="47" cy="12" r="5.2" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+            </g>
+
+            <!-- 空中點綴小雪花 -->
+            <text x="8" y="24" font-size="13" fill="#BAE6FD" opacity="0.95">❄</text>
+            <text x="214" y="28" font-size="14" fill="#E0F2FE" opacity="0.95">❄</text>
+            <text x="104" y="18" font-size="11" fill="#7DD3FC" opacity="0.9">✦</text>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 主功能導覽分頁籤 ==================== -->
+    <nav class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 mb-4">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('itinerary')" id="tab-itinerary"
+          class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer bg-[#163663] text-white shadow-sm">
+          <span>📅</span><span>每日行程</span>
+        </button>
+        <button onclick="switchTab('transport')" id="tab-transport"
+          class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>✈️</span><span>航班交通</span>
+        </button>
+        <button onclick="switchTab('hotels')" id="tab-hotels"
+          class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>🏨</span><span>住宿安排</span>
+        </button>
+        <button onclick="switchTab('packing')" id="tab-packing"
+          class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>🧳</span><span>行李清單</span>
+        </button>
+        <button onclick="switchTab('budget')" id="tab-budget"
+          class="tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span>💰</span><span>預算估算</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== 分頁 1：每日行程（還原橫向藥丸＋左深藍框白卡） ==================== -->
+    <section id="panel-itinerary" class="tab-panel space-y-4">
+      <!-- 橫向滑動 D1 ~ D8 藥丸日期選擇器 -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="day-filter-bar">
+        <button onclick="filterDay('D1')" data-day="D1"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#163663] text-white shadow-sm transition cursor-pointer font-rounded">
+          D1 1/26
+        </button>
+        <button onclick="filterDay('D2')" data-day="D2"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D2 1/27
+        </button>
+        <button onclick="filterDay('D3')" data-day="D3"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D3 1/28
+        </button>
+        <button onclick="filterDay('D4')" data-day="D4"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D4 1/29
+        </button>
+        <button onclick="filterDay('D5')" data-day="D5"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D5 1/30
+        </button>
+        <button onclick="filterDay('D6')" data-day="D6"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D6 1/31
+        </button>
+        <button onclick="filterDay('D7')" data-day="D7"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D7 2/01
+        </button>
+        <button onclick="filterDay('D8')" data-day="D8"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded">
+          D8 2/02
+        </button>
+        <button onclick="filterDay('ALL')" data-day="ALL"
+          class="day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer">
+          全部 8 天
+        </button>
+      </div>
+
+      <!-- 行程卡片列表容器 -->
+      <div id="itinerary-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 分頁 2：航班與交通 ==================== -->
+    <section id="panel-transport" class="tab-panel hidden space-y-4">
+      <!-- 航班卡片 -->
+      <div class="itinerary-card p-5">
+        <h2 class="text-lg font-black text-[#163663] flex items-center gap-2 mb-3">
+          <span>✈️</span> 兩組人員航班資訊總覽
+        </h2>
+        <div class="space-y-3">
+          <div class="rounded-xl bg-sky-50/80 border border-sky-200 p-3.5">
+            <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#163663] text-white text-xs font-bold">第一組（3大1小 • 8天7夜）</span>
+              <span class="text-xs font-bold text-sky-800">星宇航空 STARLUX</span>
+            </div>
+            <div class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <p><strong>去程 1/26 (二) JX1838</strong>：10:20 桃園機場 T1 ➔ 13:55 中部國際機場 T1</p>
+              <p><strong>回程 2/02 (二) JX839</strong>：19:40 中部國際機場 T1 ➔ 22:15 桃園機場 T1</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3.5">
+            <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold">第二組（2長輩3成人 • 5天4夜）</span>
+              <span class="text-xs font-bold text-amber-800">國泰航空 Cathay Pacific</span>
+            </div>
+            <div class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <p><strong>去程 1/27 (三) CX530</strong>：12:00 桃園機場 ➔ 15:35 中部國際機場</p>
+              <p><strong>回程 1/31 (日) CX531</strong>：16:40 中部國際機場 ➔ 19:10 桃園機場</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 包車與鐵路交通 -->
+      <div class="itinerary-card p-5">
+        <h3 class="text-base sm:text-lg font-black text-[#163663] mb-2">🚐 D3–D4 10人座包車接送（1/28 &amp; 1/29）</h3>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <li>• <strong>D3 (1/28)</strong>：08:00 大吉屋 ONE 出發 ➔ 白川鄉合掌村雪景 ➔ 飛驒高山老街 ➔ 19:30 返回民宿。</li>
+          <li>• <strong>D4 (1/29)</strong>：08:30 大吉屋 ONE 出發 ➔ 牧歌之里玩雪 ➔ 牧華溫泉 ➔ 19:00 返回民宿。</li>
+          <li class="text-rose-600 font-bold">⚠️ 每日包車時數 10 小時，務必於 20:00 前返回市區以免產生夜間加成費用。</li>
+        </ul>
+      </div>
+
+      <div class="itinerary-card p-5">
+        <h3 class="text-base sm:text-lg font-black text-[#163663] mb-2">🚄 機場快線、市區地鐵與鈴鹿交通</h3>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <li>• <strong>名鐵特急 μSKY</strong>：中部機場 ⇄ 名鐵名古屋站僅 28 分鐘，全車指定席並設大型行李架（約 ¥1,430/人）。</li>
+          <li>• <strong>大吉屋 ONE 電梯提示</strong>：地鐵櫻通線「太閤通站」1 號出口設有電梯，推車與大行李最輕鬆。</li>
+          <li>• <strong>D6–D7 鈴鹿賽道（第一組）</strong>：自駕於 1/31 09:00 JR 名古屋站取車、2/01 18:00 還車（需帶<strong>台灣駕照正本＋日文譯本＋護照</strong>）；或搭近鐵至「白子站」轉三重交通巴士約 20 分鐘直達。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：住宿安排 ==================== -->
+    <section id="panel-hotels" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs sm:text-sm text-amber-900 font-medium flex items-start gap-2 shadow-sm">
+        <span class="text-base">⚠️</span>
+        <span><strong>行前重要提醒</strong>：Airbnb 今池站備案（確認碼 <code class="font-bold bg-amber-200/70 px-1.5 py-0.5 rounded">HMJJZFZ5WS</code>）排定於 2027/01/14 自動扣款，請務必於 1/14 前完成免費取消！</span>
+      </div>
+      <div id="hotels-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 分頁 4：行李清單 ==================== -->
+    <section id="panel-packing" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-[#163663]">🧳 冬日雪國親子＆長輩行李檢查表</h2>
+            <p class="text-xs text-slate-500 mt-0.5">勾選進度自動保存在瀏覽器中</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="packing-progress-text" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-[#163663]">
+              已完成 0 / 0 項
+            </span>
+            <button onclick="resetChecklist()"
+              class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+              重置
+            </button>
+          </div>
+        </div>
+        <div id="packing-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 5：預算估算 ==================== -->
+    <section id="panel-budget" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-[#163663]">💰 現地花費預算試算（不含機票與住宿）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">參考匯率：1 JPY ≈ 0.22 TWD</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+            <label for="budget-people" class="text-xs font-bold text-slate-700">人數：</label>
+            <select id="budget-people" onchange="updateBudgetCalc()"
+              class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs sm:text-sm font-bold text-[#163663] focus:outline-none">
+              <option value="1" selected>1 人（單人基準）</option>
+              <option value="4">4 人（第一組 3大1小）</option>
+              <option value="5">5 人（第二組 2長輩3成人）</option>
+              <option value="9">9 人（全家族總計）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="rounded-2xl bg-[#163663] text-white p-4">
+            <div class="text-[11px] font-bold text-sky-200">預估日幣總額 (JPY)</div>
+            <div id="total-jpy" class="text-2xl sm:text-3xl font-black font-rounded mt-1">¥68,000</div>
+          </div>
+          <div class="rounded-2xl bg-slate-800 text-white p-4">
+            <div class="text-[11px] font-bold text-slate-300">折合台幣預估 (TWD)</div>
+            <div id="total-twd" class="text-2xl sm:text-3xl font-black font-rounded mt-1">NT$ 15,000</div>
+          </div>
+        </div>
+
+        <div id="budget-breakdown" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="mt-8 text-center text-slate-500 text-xs space-y-1">
+      <p class="font-bold text-[#163663]">❄️ 2027 名古屋家族冬日雪景之旅 • Snoopy &amp; Olaf Winter Edition</p>
+      <p>點擊上方行程卡片中的「📍 開啟地圖」即可直接開啟 Google Maps 導航</p>
+    </footer>
+  </div>
+
+  <!-- ==================== JavaScript 資料與互動邏輯 ==================== -->
+  <script>
+    // 1. 完整 8 天 7 夜行程資料（完全對應最新定案紀錄）
+    const itineraryData = [
+      {
+        day: "D1",
+        date: "2027/01/26 (二)",
+        subtitle: "抵達名古屋與市區漫步 • 宿：DEL style 納屋橋",
+        events: [
+          {
+            time: "10:20 - 13:55",
+            title: "星宇航空 JX1838（桃機 T1 ➔ 中部國際機場）",
+            desc: "第一組（3大1小）搭乘班機抵達名古屋，領取行李並啟用 eSIM / 網卡。",
+            mapQuery: ""
+          },
+          {
+            time: "14:30 - 15:30",
+            title: "搭乘名鐵特急 μSKY 至名鐵名古屋站",
+            desc: "車程約 28 分鐘，票價全車指定席 ¥1,430/人，車廂設有大型行李架。",
+            mapQuery: ""
+          },
+          {
+            time: "15:30 - 16:30",
+            title: "飯店 Check-in 辦理入住",
+            desc: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel 寄放行李（Booking 確認碼：6259429030，2間雙床連通房）。",
+            mapQuery: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel"
+          },
+          {
+            time: "17:20 - 19:15",
+            title: "晚餐：鰻櫃 花岡（ひつまぶし花岡）",
+            desc: "名古屋榮區人氣鰻魚飯三吃名店，梅子茶泡飯吃法清爽解膩。",
+            mapQuery: "Hitsumabushi Hanaoka Nagoya"
+          },
+          {
+            time: "19:30 - 21:00",
+            title: "榮商圈夜間散步與戶外裝備採買",
+            desc: "逛逛綠洲 21（Oasis 21）夜景與 Alpen NAGOYA，補齊防滑鞋套等雪地用品。",
+            mapQuery: "Alpen NAGOYA"
+          }
+        ]
+      },
+      {
+        day: "D2",
+        date: "2027/01/27 (三)",
+        subtitle: "日本樂高樂園 & 全家族 9 人會合 • 宿：大吉屋 ONE",
+        events: [
+          {
+            time: "09:00 - 10:00",
+            title: "退房並移動行李至包棟民宿「大吉屋 ONE」",
+            desc: "搭乘地鐵櫻通線至「太閤通站」（1號出口設有電梯），步行約 1 分鐘即可抵達民宿寄放行李。",
+            mapQuery: "Taiko-dori Station"
+          },
+          {
+            time: "10:30 - 16:30",
+            title: "日本樂高樂園 LEGOLAND Japan",
+            desc: "自名古屋站搭乘青波線（あおなみ線）至金城埠頭站（約 24 分鐘，¥360），暢玩親子遊樂設施。",
+            mapQuery: "LEGOLAND Japan"
+          },
+          {
+            time: "15:35",
+            title: "【第二組 5人】抵達中部國際機場（國泰 CX530）",
+            desc: "12:00 桃機出發 ➔ 15:35 抵達中部機場，搭乘 μSKY 前往太閤通站「大吉屋 ONE」會合。",
+            mapQuery: ""
+          },
+          {
+            time: "18:30 - 20:30",
+            title: "全家族 9 人會合晚餐",
+            desc: "兩組成員正式會合！於名古屋車站周邊享用鰻魚飯「鰻う おか冨」或燒肉晚宴。",
+            mapQuery: "Nagoya Station"
+          }
+        ]
+      },
+      {
+        day: "D3",
+        date: "2027/01/28 (四)",
+        subtitle: "包車一日遊：白川鄉合掌村 & 飛驒高山 • 宿：大吉屋 ONE",
+        events: [
+          {
+            time: "08:00 - 10:30",
+            title: "10人座包車出發前往白川鄉",
+            desc: "自大吉屋 ONE 門口準時出發（全日包車限時 10 小時，20:00 前返抵市區以免夜間加成）。",
+            mapQuery: ""
+          },
+          {
+            time: "10:30 - 13:00",
+            title: "世界遺產：白川鄉合掌村雪景",
+            desc: "漫步銀白童話雪國合掌造聚落，推薦搭接駁車上展望台俯瞰全景合影。",
+            mapQuery: "Shirakawa-go"
+          },
+          {
+            time: "14:00 - 16:30",
+            title: "飛驒高山老街（三町古街）",
+            desc: "漫步江戶風情老街，品嚐飛驒牛握壽司、飛驒牛串燒與特色伴手禮。",
+            mapQuery: "Sanmachi Suji Takayama"
+          },
+          {
+            time: "16:30 - 19:30",
+            title: "包車返回名古屋市區",
+            desc: "20:00 前返抵大吉屋 ONE 休息，晚餐可享用矢場豚味噌豬排或周邊美食。",
+            mapQuery: "Yabaton Nagoya Station"
+          }
+        ]
+      },
+      {
+        day: "D4",
+        date: "2027/01/29 (五)",
+        subtitle: "包車一日遊：牧歌之里玩雪 & 牧華溫泉 • 宿：大吉屋 ONE",
+        events: [
+          {
+            time: "08:30 - 10:00",
+            title: "10人座包車出發前往岐阜高原",
+            desc: "自大吉屋 ONE 門口出發前往牧歌之里（包車 10 小時），長輩小孩免轉車超輕鬆。",
+            mapQuery: ""
+          },
+          {
+            time: "10:00 - 14:30",
+            title: "牧歌之里（ひるがの高原）玩雪＆雪盆體驗",
+            desc: "全家大小一起玩雪盆滑雪、雪地甜甜圈、堆雪人，還能餵食可愛羊駝與小馬。",
+            mapQuery: "Bokka no Sato"
+          },
+          {
+            time: "14:30 - 16:30",
+            title: "牧華溫泉放鬆泡湯",
+            desc: "玩雪後就近泡進雪景露天溫泉，暖身舒緩旅途疲勞。",
+            mapQuery: "Bokuka Onsen"
+          },
+          {
+            time: "16:30 - 19:00",
+            title: "包車返回名古屋市區",
+            desc: "返抵民宿休息，晚餐推薦品嚐名古屋名物手羽先或附近超市採買加菜。",
+            mapQuery: ""
+          }
+        ]
+      },
+      {
+        day: "D5",
+        date: "2027/01/30 (六)",
+        subtitle: "名古屋港水族館 & 大須商店街 • 宿：大吉屋 ONE",
+        events: [
+          {
+            time: "09:30 - 13:30",
+            title: "名古屋港水族館",
+            desc: "搭地鐵前往名古屋港站（09:30 開館），觀賞白鯨、虎鯨、精彩海豚表演與企鵝散步。",
+            mapQuery: "Port of Nagoya Public Aquarium"
+          },
+          {
+            time: "14:30 - 17:30",
+            title: "大須商店街＆大須觀音",
+            desc: "全家逛街尋寶、與巨大招財貓合照、品嚐炸雞與特色小吃，採買藥妝伴手禮。",
+            mapQuery: "Osu Shopping Street"
+          },
+          {
+            time: "18:30 - 20:30",
+            title: "名古屋車站商圈最後團聚晚餐",
+            desc: "全家族 9 人在名古屋車站雙子塔 / Gate Tower 美食街享用豐盛團聚晚餐。",
+            mapQuery: "JR Gate Tower Nagoya"
+          }
+        ]
+      },
+      {
+        day: "D6",
+        date: "2027/01/31 (日)",
+        subtitle: "分組日：第二組返台 vs. 第一組前往鈴鹿賽道",
+        events: [
+          {
+            time: "10:00 - 11:00",
+            title: "全員退房離開大吉屋 ONE",
+            desc: "整理行囊辦理退房，兩組成員依各自航班與行程分組展開活動。",
+            mapQuery: ""
+          },
+          {
+            time: "13:30 - 19:10",
+            title: "【第二組 5人】搭車前往機場 ➔ 國泰 CX531 返台",
+            desc: "約 13:30 搭名鐵 μSKY 前往中部機場，搭乘 16:40 國泰航空 CX531 返回桃園機場（19:10 抵達）。",
+            mapQuery: "Chubu Centrair International Airport"
+          },
+          {
+            time: "11:30 - 14:00",
+            title: "【第一組 3大1小】前往鈴鹿賽道飯店",
+            desc: "自駕取車（09:00 JR名古屋站取車，備妥台灣駕照＋日文譯本）或搭近鐵至白子站轉三重交通巴士。",
+            mapQuery: "Suzuka Circuit"
+          },
+          {
+            time: "14:00 - 21:00",
+            title: "入住鈴鹿賽道飯店 Suzuka Circuit Hotel",
+            desc: "登錄 ID：5CUM0WTS，含 19:30 自助晚餐、翌晨早餐及隔日 1 日遊樂園護照。",
+            mapQuery: "Suzuka Circuit Hotel"
+          }
+        ]
+      },
+      {
+        day: "D7",
+        date: "2027/02/01 (一)",
+        subtitle: "鈴鹿賽道樂園暢玩 & 返回名古屋名駅南",
+        events: [
+          {
+            time: "10:00 - 16:30",
+            title: "鈴鹿賽道樂園暢玩（營業時間 10:00-16:30）",
+            desc: "憑住宿附贈護照暢玩！提醒：出發前 1 個月（約 1/1）務必線上預約「Circuit Challenger 賽道挑戰者」（¥2,000/車）。",
+            mapQuery: "Suzuka Circuit Park"
+          },
+          {
+            time: "17:00 - 18:30",
+            title: "返回名古屋市區（自駕 18:00 還車）",
+            desc: "閉園後返回名古屋市區還車，入住 Comfort Hotel ERA Nagoya Meiekiminami（Booking 確認碼：6691984663）。",
+            mapQuery: "Comfort Hotel ERA Nagoya Meiekiminami"
+          }
+        ]
+      },
+      {
+        day: "D8",
+        date: "2027/02/02 (二)",
+        subtitle: "燕子麵包早午餐、採買與星宇航空返台",
+        events: [
+          {
+            time: "08:30 - 10:00",
+            title: "燕子麵包 Tsubame Bread & Milk 早餐",
+            desc: "早起退房寄放行李後，前往名站店避開排隊人潮，品嚐招牌厚切滑蛋吐司。",
+            mapQuery: "Tsubame Bread & Milk Meieki"
+          },
+          {
+            time: "10:30 - 15:30",
+            title: "名古屋車站最後伴手禮採買",
+            desc: "高島屋、名鐵百貨採購坂角總本舖蝦餅與甜點，領取寄放行李。",
+            mapQuery: "JR Nagoya Takashimaya"
+          },
+          {
+            time: "16:30 - 17:10",
+            title: "搭乘名鐵特急 μSKY 前往中部國際機場",
+            desc: "預留充足時間辦理託運、退稅與機場免稅店最後採買。",
+            mapQuery: "Meitetsu Nagoya Station"
+          },
+          {
+            time: "19:40 - 22:15",
+            title: "星宇航空 JX839 返台",
+            desc: "中部國際機場 T1 ➔ 22:15 平安抵達桃園機場 T1，結束美好冬日旅程！",
+            mapQuery: ""
+          }
+        ]
+      }
+    ];
+
+    // 2. 住宿資料
+    const hotelsData = [
+      {
+        nights: "D1｜2027/01/26 (二) • 1 晚",
+        who: "第一組（3大1小）",
+        name: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel",
+        address: "愛知縣名古屋市中區榮 1-2-27",
+        code: "Booking 確認碼：6259429030",
+        details: "2 間雙床連通房（已核准 14:00–15:00 提前入住 / 11:00 退房），鄰近伏見站與納屋橋。",
+        mapQuery: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel"
+      },
+      {
+        nights: "D2–D5｜2027/01/27 (三) – 01/31 (日) • 4 晚",
+        who: "全家族 9 人包棟",
+        name: "大吉屋 ONE（包棟民宿）",
+        address: "愛知縣名古屋市中村區若宮町 1-11-4",
+        code: "全棟包棟 • 太閤通站 1 號出口（有電梯）步行 1 分鐘",
+        details: "長輩與推車進出超方便，D3–D4 包車可直接於民宿門口上下車。",
+        mapQuery: "大吉屋 ONE 名古屋"
+      },
+      {
+        nights: "D6｜2027/01/31 (日) – 02/01 (一) • 1 晚",
+        who: "僅第一組（3大1小）",
+        name: "鈴鹿賽道飯店 Suzuka Circuit Hotel",
+        address: "三重縣鈴鹿市稻生町 7992",
+        code: "登錄 ID：5CUM0WTS",
+        details: "含 19:30 自助晚餐、翌晨自助早餐及鈴鹿賽道樂園 1 日遊樂園護照（14:00 入住 / 11:00 退房）。",
+        mapQuery: "Suzuka Circuit Hotel"
+      },
+      {
+        nights: "D7｜2027/02/01 (一) – 02/02 (二) • 1 晚",
+        who: "僅第一組（3大1小）",
+        name: "Comfort Hotel ERA Nagoya Meiekiminami（名駅南）",
+        address: "愛知縣名古屋市中村區名駅南 1-14-16",
+        code: "Booking 確認碼：6691984663",
+        details: "2 間標準雙人房（15:00 入住 / 10:00 退房），鄰近名古屋站商圈，方便隔日早午餐與搭車赴機場。",
+        mapQuery: "Comfort Hotel ERA Nagoya Meiekiminami"
+      }
+    ];
+
+    // 3. 行李清單資料
+    const packingCategories = [
+      {
+        title: "🛂 證件與重要文件",
+        items: [
+          "護照正本（效期需 6 個月以上）",
+          "Visit Japan Web QR Code 截圖",
+          "台灣駕照正本 ＋ 駕照日文譯本（D6 自駕必備）",
+          "機票電子行程單＆飯店確認碼離線截圖",
+          "日幣現金、海外高回饋信用卡",
+          "日本上網卡 / eSIM（出發前先安裝）",
+          "海外旅平險＆不便險保單資料"
+        ]
+      },
+      {
+        title: "🧥 冬日雪地禦寒衣物（合掌村 / 牧歌之里）",
+        items: [
+          "防風防水羽絨外套或滑雪外套",
+          "發熱衣（洋蔥式穿法，室內暖氣強）",
+          "刷毛長褲或防潑水雪褲",
+          "防水防滑雪靴（或加購簡易冰爪鞋套）",
+          "毛線帽、圍巾、防水保暖手套",
+          "厚羊毛襪（多帶 2 雙備用替換）",
+          "貼式＆手握式暖暖包"
+        ]
+      },
+      {
+        title: "💊 個人隨身、親子與長輩備品",
+        items: [
+          "長輩慢性病處方藥（備妥英文藥單）",
+          "常備藥品（感冒藥、腸胃藥、止痛藥、暈車藥）",
+          "高保濕乳液、護唇膏、護手霜（日本冬季極乾燥）",
+          "太陽眼鏡（雪地陽光反射刺眼保護眼睛）",
+          "行動電源（務必放隨身手提行李，不可託運）",
+          "摺疊購物袋＆保溫瓶（隨時裝熱水）"
+        ]
+      }
+    ];
+
+    // 4. 預算明細資料（單人基準）
+    const budgetItems = [
+      {
+        category: "🎟️ 景點門票與體驗",
+        jpy: 18500,
+        twd: 4070,
+        notes: [
+          "日本樂高樂園門票：約 ¥5,500–¥6,500",
+          "名古屋港水族館門票：¥2,030",
+          "牧歌之里入園＋戲雪＋牧華溫泉：約 ¥3,500",
+          "白川鄉展望台接駁車＆合掌造參觀：約 ¥1,500",
+          "鈴鹿賽道賽道挑戰者預約：約 ¥2,000/車"
+        ]
+      },
+      {
+        category: "🚆 現地交通與包車分攤",
+        jpy: 17500,
+        twd: 3850,
+        notes: [
+          "名鐵特急 μSKY 來回（機場 ⇄ 名古屋）：¥2,860",
+          "青波線（樂高樂園來回）：¥720",
+          "名古屋市營地鐵（水族館、大須等）：約 ¥1,500",
+          "D3–D4 10人座包車費用（9人平攤）：約 ¥12,420/人"
+        ]
+      },
+      {
+        category: "🍱 餐飲美食與零用雜費",
+        jpy: 32000,
+        twd: 7080,
+        notes: [
+          "鰻魚飯三吃（花岡 / 鰻う おか冨）：約 ¥4,500–¥5,500/餐",
+          "飛驒牛料理＆高山老街小吃：約 ¥4,000",
+          "矢場豚、世界之山將、車站美食街：約 ¥10,000",
+          "燕子麵包早午餐、甜點咖啡與日常飲料：約 ¥12,500"
+        ]
+      }
+    ];
+
+    // ==================== 渲染每日行程（還原原版左深藍邊框白卡＋亮藍地圖鈕） ====================
+    function renderItinerary(selectedDay = "D1") {
+      const container = document.getElementById("itinerary-container");
+      const list = selectedDay === "ALL"
+        ? itineraryData
+        : itineraryData.filter(d => d.day === selectedDay);
+
+      container.innerHTML = list.map(dayObj => {
+        const cardsHtml = dayObj.events.map(ev => {
+          const mapBtnHtml = ev.mapQuery
+            ? `<div class="mt-3">
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.mapQuery)}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2B82F6] hover:bg-[#1D6FE0] text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                  <span>📍</span><span>開啟地圖</span>
+                </a>
+              </div>`
+            : "";
+
+          return `
+            <div class="itinerary-card p-4 sm:p-5">
+              <div class="flex items-center gap-1.5 text-[#E11D48] text-xs sm:text-sm font-bold font-rounded">
+                <span>🕒</span>
+                <span>${ev.time}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1 leading-snug">
+                ${ev.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                ${ev.desc}
+              </p>
+              ${mapBtnHtml}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1 pt-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#163663] text-white text-xs font-black font-rounded">${dayObj.day}</span>
+                <span class="text-sm font-black text-[#163663]">${dayObj.date}</span>
+              </div>
+              <span class="text-xs font-bold text-slate-500 truncate max-w-[55%]">${dayObj.subtitle}</span>
+            </div>
+            <div class="space-y-3">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterDay(day) {
+      document.querySelectorAll(".day-pill").forEach(btn => {
+        if (btn.dataset.day === day) {
+          btn.className = "day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#163663] text-white shadow-sm transition cursor-pointer font-rounded";
+        } else {
+          btn.className = "day-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-slate-50 shadow-sm border border-slate-200/70 transition cursor-pointer font-rounded";
+        }
+      });
+      renderItinerary(day);
+    }
+
+    // ==================== 渲染住宿卡片 ====================
+    function renderHotels() {
+      const container = document.getElementById("hotels-container");
+      container.innerHTML = hotelsData.map(h => {
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.mapQuery)}`;
+        return `
+          <div class="itinerary-card p-5">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+              <span class="text-xs font-extrabold text-[#163663] bg-sky-100 px-2.5 py-0.5 rounded-full">${h.nights}</span>
+              <span class="text-xs font-bold text-white bg-slate-700 px-2.5 py-0.5 rounded-full">${h.who}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">${h.name}</h3>
+            <p class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 inline-block px-2.5 py-0.5 rounded-lg mt-1.5">
+              🔖 ${h.code}
+            </p>
+            <p class="text-xs text-slate-500 mt-2">📮 ${h.address}</p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${h.details}</p>
+            <div class="mt-3">
+              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#2B82F6] hover:bg-[#1D6FE0] text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <span>📍</span><span>開啟地圖</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==================== 渲染與保存行李清單 ====================
+    const STORAGE_KEY = "nagoya_2027_packing_v2";
+
+    function getSavedChecklist() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function togglePackingItem(id) {
+      const saved = getSavedChecklist();
+      saved[id] = !saved[id];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+      updatePackingProgress();
+    }
+
+    function resetChecklist() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderPacking();
+    }
+
+    function updatePackingProgress() {
+      const checkboxes = document.querySelectorAll("#packing-container input[type='checkbox']");
+      const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+      document.getElementById("packing-progress-text").textContent = `已完成 ${checked} / ${checkboxes.length} 項`;
+    }
+
+    function renderPacking() {
+      const saved = getSavedChecklist();
+      const container = document.getElementById("packing-container");
+      container.innerHTML = packingCategories.map((cat, cIdx) => {
+        const itemsHtml = cat.items.map((item, iIdx) => {
+          const itemId = `item_${cIdx}_${iIdx}`;
+          const isChecked = !!saved[itemId];
+          return `
+            <label class="checklist-item flex items-start gap-2.5 p-2 rounded-xl hover:bg-sky-50 cursor-pointer transition select-none">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="togglePackingItem('${itemId}')"
+                class="mt-0.5 w-4 h-4 rounded accent-[#163663] cursor-pointer shrink-0">
+              <span class="text-xs sm:text-sm text-slate-700 leading-snug transition">${item}</span>
+            </label>
+          `;
+        }).join("");
+
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <h3 class="font-black text-[#163663] text-sm sm:text-base pb-2 mb-2 border-b border-slate-200">${cat.title}</h3>
+            <div class="space-y-0.5">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+      updatePackingProgress();
+    }
+
+    // ==================== 渲染與試算預算 ====================
+    function updateBudgetCalc() {
+      const people = parseInt(document.getElementById("budget-people").value, 10) || 1;
+      const totalJpy = (68000 * people).toLocaleString();
+      const totalTwd = (15000 * people).toLocaleString();
+
+      document.getElementById("total-jpy").textContent = `¥${totalJpy}`;
+      document.getElementById("total-twd").textContent = `NT$ ${totalTwd}`;
+
+      const breakdownEl = document.getElementById("budget-breakdown");
+      breakdownEl.innerHTML = budgetItems.map(b => {
+        const subJpy = (b.jpy * people).toLocaleString();
+        const subTwd = (b.twd * people).toLocaleString();
+        const notesHtml = b.notes.map(n => `<li>• ${n}</li>`).join("");
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <h3 class="font-black text-[#163663] text-sm sm:text-base">${b.category}</h3>
+              <div>
+                <span class="text-base font-black text-[#163663] font-rounded">¥${subJpy}</span>
+                <span class="text-xs font-bold text-slate-500">(約 NT$ ${subTwd})</span>
+              </div>
+            </div>
+            <ul class="mt-2 space-y-1 text-xs text-slate-600 leading-relaxed border-t border-slate-200 pt-2">
+              ${notesHtml}
+            </ul>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==================== 分頁切換邏輯 ====================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.add("hidden"));
+      document.getElementById(`panel-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.className = "tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer text-slate-600 hover:bg-slate-100";
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.className = "tab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 cursor-pointer bg-[#163663] text-white shadow-sm";
+    }
+
+    // ==================== Snoopy & Olaf 點擊互動彩蛋 ====================
+    const mascotQuotes = [
+      "Olaf 最愛在牧歌之里玩雪盆與吃雪地甜點了！⛄",
+      "白川鄉合掌村的雪景就像童話故事一樣浪漫 ❄️",
+      "提醒：約 2027/1/1 要記得線上搶鈴鹿賽道挑戰者預約喔 🏎️",
+      "提醒：2027/1/14 扣款前要記得去取消今池站 Airbnb 備案喔 ✨",
+      "太閤通站 1 號出口有電梯，推車跟大行李進出最輕鬆 🧳",
+      "鰻魚飯三吃、飛驒牛、燕子麵包，全都要吃到！🍱"
+    ];
+    let quoteIdx = 0;
+
+    function interactMascots() {
+      const snoopy = document.getElementById("snoopy-char");
+      const olaf = document.getElementById("olaf-char");
+      const speech = document.getElementById("mascot-speech");
+      const stage = document.getElementById("mascot-stage");
+
+      snoopy.classList.remove("anim-jump");
+      olaf.classList.remove("anim-jump");
+      void snoopy.offsetWidth;
+      snoopy.classList.add("anim-jump");
+      setTimeout(() => olaf.classList.add("anim-jump"), 120);
+
+      speech.innerHTML = `${mascotQuotes[quoteIdx]}<div class="w-2.5 h-2.5 bg-white rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2"></div>`;
+      quoteIdx = (quoteIdx + 1) % mascotQuotes.length;
+
+      const symbols = ["❤️", "❄️", "✨", "⛄"];
+      for (let i = 0; i < 5; i++) {
+        const span = document.createElement("span");
+        span.className = "heart-particle text-base";
+        span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        span.style.left = `${30 + Math.random() * 170}px`;
+        span.style.top = `${10 + Math.random() * 45}px`;
+        stage.appendChild(span);
+        setTimeout(() => span.remove(), 1200);
+      }
+    }
+
+    // ==================== Canvas 滿版冬日飄雪粒子系統 ====================
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    let snowMode = "normal";
+    let snowflakes = [];
+
+    function createSnowflakes(count) {
+      snowflakes = [];
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 3.5 + 1.5,
+          speedY: Math.random() * 1.2 + 0.5,
+          speedX: (Math.random() - 0.5) * 0.6,
+          opacity: Math.random() * 0.6 + 0.35,
+          swing: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function cycleSnowMode() {
+      const iconEl = document.getElementById("snow-icon");
+      const labelEl = document.getElementById("snow-label");
+      if (snowMode === "normal") {
+        snowMode = "blizzard";
+        createSnowflakes(200);
+        iconEl.textContent = "🌨️";
+        labelEl.textContent = "飄雪：合掌村大雪";
+      } else if (snowMode === "blizzard") {
+        snowMode = "off";
+        snowflakes = [];
+        ctx.clearRect(0, 0, width, height);
+        iconEl.textContent = "☀️";
+        labelEl.textContent = "飄雪：已暫停";
+      } else {
+        snowMode = "normal";
+        createSnowflakes(85);
+        iconEl.textContent = "❄️";
+        labelEl.textContent = "飄雪：浪漫標準";
+      }
+    }
+
+    function animateSnow() {
+      if (snowMode !== "off") {
+        ctx.clearRect(0, 0, width, height);
+        const speedMultiplier = snowMode === "blizzard" ? 1.75 : 1;
+
+        for (let i = 0; i < snowflakes.length; i++) {
+          const f = snowflakes[i];
+          f.swing += 0.015;
+          f.y += f.speedY * speedMultiplier;
+          f.x += f.speedX + Math.sin(f.swing) * 0.4;
+
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+
+          // 白色雪花帶淡藍色外暈，在淺灰藍背景與深藍卡片上都清晰可見
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.shadowColor = "rgba(22, 54, 99, 0.22)";
+          ctx.shadowBlur = 3;
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    // 頁面載入初始化（預設顯示 D1 1/26，並可點選 D1–D8 或全部 8 天）
+    window.onload = function () {
+      renderItinerary("D1");
+      renderHotels();
+      renderPacking();
+      updateBudgetCalc();
+      createSnowflakes(85);
+      animateSnow();
+    };
+  </script>
+</body>
+</html>
