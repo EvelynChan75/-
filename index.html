@@ -58,6 +58,18 @@
       box-shadow: 0 8px 20px rgba(15, 38, 70, 0.1);
     }
 
+    /* 自訂備註輸入框樣式 */
+    .note-textarea {
+      resize: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .note-textarea:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #2B82F6;
+      box-shadow: 0 0 0 3px rgba(43, 130, 246, 0.15);
+    }
+
     /* 隱藏水平捲軸 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -150,21 +162,34 @@
   <!-- 滿版細緻冬日飄雪 Canvas -->
   <canvas id="snow-canvas"></canvas>
 
-  <!-- 右上角飄雪模式切換浮動鈕 -->
-  <div class="fixed top-3 right-3 z-50">
+  <!-- 頂部浮動Toast提示訊息盒（取代 alert） -->
+  <div id="toast-box"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toast-msg" class="bg-[#16335B] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg border border-white/20">
+      已複製全部備註！
+    </div>
+  </div>
+
+  <!-- 右上角浮動控制列（匯出備註 + 飄雪模式切換） -->
+  <div class="fixed top-3 right-3 z-50 flex items-center gap-1.5">
+    <button onclick="exportAllNotes()"
+      class="bg-white/95 backdrop-blur-md border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-bold text-[#16335B] flex items-center gap-1 hover:bg-sky-50 transition active:scale-95 shadow-md cursor-pointer"
+      title="一鍵複製所有自訂備註貼到 LINE 群組">
+      <span>📋</span>
+      <span class="hidden sm:inline">匯出備註</span>
+    </button>
     <button id="snow-toggle-btn" onclick="cycleSnowMode()"
-      class="bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#16335B] flex items-center gap-1.5 hover:bg-white transition active:scale-95 shadow-md cursor-pointer">
+      class="bg-white/95 backdrop-blur-md border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-bold text-[#16335B] flex items-center gap-1.5 hover:bg-white transition active:scale-95 shadow-md cursor-pointer">
       <span id="snow-icon">❄️</span>
       <span id="snow-label">飄雪：浪漫標準</span>
     </button>
   </div>
 
   <!-- 主版面容器（單欄置中，手機與電腦皆完美適配） -->
-  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-11 sm:pt-8">
+  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-12 sm:pt-10">
 
     <!-- ==================== 頂部深藍圓角 Hero 卡片 ==================== -->
     <header class="hero-card p-6 sm:p-7 text-white relative overflow-hidden mb-5">
-      <!-- 柔和光暈裝飾 -->
       <div class="absolute -top-12 -right-12 w-44 h-44 bg-sky-300/15 rounded-full blur-2xl pointer-events-none"></div>
       <div class="absolute -bottom-12 -left-12 w-44 h-44 bg-blue-300/15 rounded-full blur-2xl pointer-events-none"></div>
 
@@ -194,14 +219,12 @@
 
       <!-- Snoopy & Olaf（歐拉夫）雪地互動舞台 -->
       <div class="mt-4 pt-3 border-t border-white/15 flex flex-col items-center relative z-10">
-        <!-- 互動對話氣泡 -->
         <div id="mascot-speech"
-          class="mb-1 px-3.5 py-1.5 rounded-2xl bg-white text-[#16335B] text-xs font-bold shadow-md relative transition-all duration-300 max-w-[280px] text-center">
+          class="mb-1 px-3.5 py-1.5 rounded-2xl bg-white text-[#16335B] text-xs font-bold shadow-md relative transition-all duration-300 max-w-[290px] text-center">
           點點 Snoopy 和 Olaf！查看旅行小提醒 ⛄
           <div class="w-2.5 h-2.5 bg-white rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2"></div>
         </div>
 
-        <!-- Snoopy & Olaf 原創動態 SVG -->
         <div id="mascot-stage" onclick="interactMascots()"
           class="relative cursor-pointer select-none px-4 pt-1 pb-0 rounded-2xl hover:bg-white/5 transition"
           title="點擊 Snoopy 與 Olaf 互動！">
@@ -210,19 +233,17 @@
             <ellipse cx="120" cy="122" rx="112" ry="10" fill="#E0F2FE" fill-opacity="0.92"/>
             <ellipse cx="120" cy="124" rx="95" ry="6" fill="#BAE6FD" fill-opacity="0.75"/>
 
-            <!-- ==================== 左側：SNOOPY（戴紅色毛線帽與紅圍巾） ==================== -->
+            <!-- ==================== 左側：SNOOPY ==================== -->
             <g id="snoopy-char" class="anim-bob">
               <path d="M55 74 C44 74, 41 96, 46 112 C49 118, 69 118, 72 112 C77 96, 73 74, 55 74 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
               <ellipse cx="50" cy="117" rx="9" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
               <ellipse cx="68" cy="117" rx="9" ry="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
               
-              <!-- 揮手的左手 -->
               <g class="anim-wave">
                 <path d="M45 80 C32 74, 26 62, 32 57 C37 53, 45 64, 49 74" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
               </g>
               <path d="M72 80 C80 86, 81 97, 75 100 C71 102, 68 94, 68 87" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
 
-              <!-- 紅色冬日圍巾 -->
               <g class="anim-scarf">
                 <path d="M66 70 L78 88 L70 92 L61 74 Z" fill="#EF4444" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
               </g>
@@ -230,7 +251,6 @@
               <line x1="53" y1="65" x2="53" y2="73.5" stroke="#FCA5A5" stroke-width="1.5"/>
               <line x1="63" y1="65" x2="63" y2="73.5" stroke="#FCA5A5" stroke-width="1.5"/>
 
-              <!-- 頭部 -->
               <path d="M44 39 C44 24, 65 21, 74 32 C84 33, 93 40, 92 50 C91 59, 80 64, 69 64 C55 64, 44 56, 44 39 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
               <ellipse cx="91" cy="44" rx="4.6" ry="3.6" fill="#1E293B"/>
               <path d="M74 56 Q82 58 88 53" stroke="#1E293B" stroke-width="2" stroke-linecap="round" fill="none"/>
@@ -244,7 +264,7 @@
               <circle cx="58" cy="14" r="4.8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
             </g>
 
-            <!-- ==================== 右側：OLAF 歐拉夫（胖嘟嘟兄弟＋藍色條紋毛線帽） ==================== -->
+            <!-- ==================== 右側：OLAF 歐拉夫 ==================== -->
             <g id="olaf-char" class="anim-bob-delay" transform="translate(110, 0)">
               <path d="M38 69 C20 71, 16 99, 24 112 C30 119, 64 119, 70 112 C78 99, 74 71, 56 69 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
               <path d="M35 95 Q47 101 59 95" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" fill="none"/>
@@ -254,7 +274,6 @@
               <path d="M23 80 C14 85, 14 96, 21 98 C25 99, 27 91, 27 85" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.1"/>
               <path d="M71 80 C81 74, 87 64, 82 59 C77 55, 69 65, 66 74" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.1"/>
 
-              <!-- 冰晶藍冬日圍巾 -->
               <g class="anim-scarf">
                 <path d="M32 69 L22 87 L31 91 L39 73 Z" fill="#0EA5E9" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
               </g>
@@ -262,16 +281,12 @@
               <line x1="38" y1="64" x2="38" y2="72.5" stroke="#BAE6FD" stroke-width="1.5"/>
               <line x1="54" y1="64" x2="54" y2="72.5" stroke="#BAE6FD" stroke-width="1.5"/>
 
-              <!-- Olaf 圓圓大頭 -->
               <ellipse cx="47" cy="44" rx="22" ry="19" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.4"/>
-              
-              <!-- 黑色大垂耳 -->
               <g class="anim-ear">
                 <path d="M26 38 C18 41, 17 59, 24 62 C30 64, 32 51, 30 41 Z" fill="#1E293B"/>
               </g>
               <path d="M68 38 C76 41, 77 59, 70 62 C64 64, 62 51, 64 41 Z" fill="#1E293B"/>
 
-              <!-- 呆萌半閉睡眼 -->
               <g class="anim-blink">
                 <ellipse cx="39" cy="41" rx="2.4" ry="3.1" fill="#1E293B"/>
                 <ellipse cx="55" cy="41" rx="2.4" ry="3.1" fill="#1E293B"/>
@@ -279,24 +294,20 @@
                 <line x1="51" y1="39.5" x2="59" y2="39.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
               </g>
 
-              <!-- 粉紅腮紅 -->
               <ellipse cx="33" cy="47" rx="3.4" ry="1.9" fill="#FDA4AF" fill-opacity="0.75"/>
               <ellipse cx="61" cy="47" rx="3.4" ry="1.9" fill="#FDA4AF" fill-opacity="0.75"/>
 
-              <!-- 圓圓大黑鼻子 -->
               <ellipse cx="47" cy="47" rx="6" ry="4.4" fill="#1E293B"/>
               <ellipse cx="45" cy="45.5" rx="2" ry="1.1" fill="#FFFFFF" fill-opacity="0.65"/>
 
               <path d="M41 55 Q47 59 53 55" stroke="#1E293B" stroke-width="2" stroke-linecap="round" fill="none"/>
 
-              <!-- Olaf 藍色條紋毛線帽 -->
               <path d="M27 30 C29 14, 65 14, 67 30 Z" fill="#0284C7" stroke="#1E293B" stroke-width="2.1" stroke-linejoin="round"/>
               <path d="M30 23 Q47 19 64 23" stroke="#7DD3FC" stroke-width="2.4" fill="none"/>
               <rect x="25" y="27" width="44" height="6" rx="3" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>
               <circle cx="47" cy="12" r="5.2" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
             </g>
 
-            <!-- 空中點綴小雪花 -->
             <text x="8" y="24" font-size="13" fill="#BAE6FD" opacity="0.95">❄</text>
             <text x="214" y="28" font-size="14" fill="#E0F2FE" opacity="0.95">❄</text>
             <text x="104" y="18" font-size="11" fill="#7DD3FC" opacity="0.9">✦</text>
@@ -305,7 +316,7 @@
       </div>
     </header>
 
-    <!-- ==================== 頂部 6 分頁主導覽列（手機支援橫向滑動） ==================== -->
+    <!-- ==================== 頂部 6 分頁主導覽列 ==================== -->
     <nav class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 mb-4">
       <div class="flex sm:grid sm:grid-cols-6 gap-1 overflow-x-auto no-scrollbar">
         <button onclick="switchTab('itinerary')" id="tab-itinerary"
@@ -335,7 +346,7 @@
       </div>
     </nav>
 
-    <!-- ==================== 分頁 1：每日行程 ==================== -->
+    <!-- ==================== 分頁 1：每日行程（每張卡片下方均有 📝 備註欄） ==================== -->
     <section id="panel-itinerary" class="tab-panel space-y-4">
       <!-- 橫向滑動 D1 ~ D8 藥丸日期選擇器 -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="day-filter-bar">
@@ -381,14 +392,18 @@
       <div id="itinerary-container" class="space-y-4"></div>
     </section>
 
-    <!-- ==================== 分頁 2：🍽️ 餐廳總覽（獨立分頁 + 分類篩選） ==================== -->
+    <!-- ==================== 分頁 2：🍽️ 餐廳總覽（獨立分頁 + 分類篩選 + 備註欄） ==================== -->
     <section id="panel-restaurants" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-lg font-black text-[#16335B]">🍽️ 精選必吃餐廳清單（共 7 間）</h2>
-            <p class="text-xs text-slate-500 mt-0.5">完整收錄日文原名、日本地址、營業時間與線上預約連結</p>
+            <p class="text-xs text-slate-500 mt-0.5">完整收錄日文原名、日本地址、營業時間、預約連結與專屬備註欄</p>
           </div>
+          <button onclick="exportAllNotes()"
+            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#16335B] border border-sky-200 text-xs font-bold transition cursor-pointer">
+            📋 複製所有備註
+          </button>
         </div>
 
         <!-- 餐廳分類篩選藥丸 -->
@@ -418,7 +433,6 @@
 
     <!-- ==================== 分頁 3：✈️ 航班交通 ==================== -->
     <section id="panel-transport" class="tab-panel hidden space-y-4">
-      <!-- 航班資訊 -->
       <div class="itinerary-card p-5">
         <h2 class="text-lg font-black text-[#16335B] flex items-center gap-2 mb-3">
           <span>✈️</span> 兩組人員航班資訊總覽
@@ -431,7 +445,7 @@
             </div>
             <div class="space-y-1.5 text-xs sm:text-sm text-slate-700">
               <p><strong>去程 1/26 (二) JX1838</strong>：10:20 桃園機場 T1 ➔ 13:55 中部國際機場 T1</p>
-              <p><strong>回程 2/02 (二) JX839</strong>：19:40 中部國際機場 T1 ➔ 22:15 桃園機場 T1</p>
+              <p><strong>回程 2/02 (二) JX839</strong>：19:40 中部國際機場 T1 ➔ 23:15 桃園機場 T1</p>
             </div>
           </div>
 
@@ -448,12 +462,11 @@
         </div>
       </div>
 
-      <!-- 包車與鐵路交通 -->
       <div class="itinerary-card p-5">
         <h3 class="text-base sm:text-lg font-black text-[#16335B] mb-2">🚐 D3–D4 10人座包車接送（1/28 &amp; 1/29）</h3>
         <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
           <li>• <strong>D3 (1/28)</strong>：08:00 大吉屋 ONE 出發 ➔ 白川鄉合掌村雪景 ➔ 飛驒高山老街 ➔ 19:30 返回民宿。</li>
-          <li>• <strong>D4 (1/29)</strong>：08:30 大吉屋 ONE 出發 ➔ 牧歌之里玩雪 ➔ 牧華溫泉 ➔ 16:30–18:30 返回民宿。</li>
+          <li>• <strong>D4 (1/29)</strong>：08:30 大吉屋 ONE 出發 ➔ 牧歌之里玩雪 ➔ 牧華溫泉 ➔ 16:30 返回民宿。</li>
           <li class="text-rose-600 font-bold">⚠️ 每日包車用車時間為 10 小時，務必於 20:00 前返回市區以免產生夜間加成費用。</li>
         </ul>
       </div>
@@ -464,12 +477,12 @@
           <li>• <strong>名鐵特急 μSKY</strong>：中部國際機場 ⇄ 名鐵名古屋站僅約 28 分鐘，全車指定席並設大型行李架（約 ¥1,430/人）。</li>
           <li>• <strong>大吉屋 ONE 無障礙提示</strong>：地鐵櫻通線「太閤通站」1 號出口設有電梯，步行約 1 分鐘即達，長輩與推車進出超輕鬆。</li>
           <li>• <strong>青波線（あおなみ線）</strong>：名古屋站 ➔ 金城埠頭站（樂高樂園）含轉乘步行約 49 分鐘，建議提早出門斟酌時間。</li>
-          <li>• <strong>D6–D7 鈴鹿賽道（第一組）</strong>：搭近鐵至「白子站」轉三重交通巴士約 20 分鐘直達；或自駕取車（需備妥<strong>台灣駕照正本＋日文譯本＋護照</strong>）。</li>
+          <li>• <strong>D6–D7 鈴鹿賽道（第一組）</strong>：搭近鐵急行至「白子站」轉三重交通巴士約 20 分鐘直達；或自駕取車（需備妥<strong>台灣駕照正本＋日文譯本＋護照</strong>）。</li>
         </ul>
       </div>
     </section>
 
-    <!-- ==================== 分頁 4：🏨 住宿安排 ==================== -->
+    <!-- ==================== 分頁 4：🏨 住宿安排（含備註欄） ==================== -->
     <section id="panel-hotels" class="tab-panel hidden space-y-4">
       <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs sm:text-sm text-amber-900 font-medium flex items-start gap-2 shadow-sm">
         <span class="text-base">⚠️</span>
@@ -538,13 +551,161 @@
     <!-- 頁尾 -->
     <footer class="mt-8 text-center text-slate-500 text-xs space-y-1">
       <p class="font-bold text-[#16335B]">❄️ 2027 名古屋家族冬日雪景之旅 • Snoopy &amp; Olaf Winter Edition</p>
-      <p>點擊卡片中的「📍 開啟地圖」即可直接開啟 Google Maps 導航</p>
+      <p>每張卡片皆可自由填寫「📝 行程備註」（自動保存），點擊右上角「📋 匯出備註」可一鍵複製分享給家人</p>
     </footer>
   </div>
 
   <!-- ==================== JavaScript 資料與互動邏輯 ==================== -->
   <script>
-    // 1. 完整 8 天 7 夜行程資料（含每張卡片的地址、營業時間、官方連結與地圖）
+    // ==================== 自訂備註 LocalStorage 管理系統 ====================
+    const NOTES_STORAGE_KEY = "nagoya_2027_notes";
+
+    function getSavedNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    // 即時儲存單筆卡片備註並更新狀態指示
+    function handleNoteInput(noteKey, value) {
+      const notes = getSavedNotes();
+      if (value.trim() === "") {
+        delete notes[noteKey];
+      } else {
+        notes[noteKey] = value;
+      }
+      try {
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {}
+
+      // 自動調整高度
+      const textarea = document.getElementById(`textarea-${noteKey}`);
+      if (textarea) {
+        textarea.style.height = "auto";
+        textarea.style.height = `${Math.max(textarea.scrollHeight, 56)}px`;
+      }
+
+      // 更新「已自動儲存」狀態提示
+      const statusEl = document.getElementById(`status-${noteKey}`);
+      if (statusEl) {
+        statusEl.textContent = value.trim() ? "💾 已自動儲存" : "可點擊輸入備註";
+        statusEl.className = value.trim()
+          ? "text-[11px] font-bold text-emerald-600 transition-colors"
+          : "text-[11px] font-medium text-slate-400 transition-colors";
+      }
+    }
+
+    // 顯示輕量提示框（不使用 alert）
+    function showToast(message) {
+      const box = document.getElementById("toast-box");
+      const msgEl = document.getElementById("toast-msg");
+      msgEl.textContent = message;
+      box.classList.remove("opacity-0");
+      box.classList.add("opacity-100");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove("opacity-100");
+        box.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    // 一鍵匯出／複製全部自訂備註（使用 document.execCommand('copy') 確保相容性）
+    function exportAllNotes() {
+      const notes = getSavedNotes();
+      const lines = ["❄️ 【2027 名古屋 8天7夜家族旅遊】自訂備註彙整：", ""];
+      let count = 0;
+
+      // 彙整每日行程備註
+      itineraryData.forEach(d => {
+        d.events.forEach(ev => {
+          const val = notes[ev.id];
+          if (val && val.trim()) {
+            count++;
+            lines.push(`▪ [${d.day} ${ev.time}] ${ev.title}`);
+            lines.push(`  📝 備註：${val.trim()}`);
+            lines.push("");
+          }
+        });
+      });
+
+      // 彙整餐廳總覽備註
+      restaurantsData.forEach(r => {
+        const val = notes[r.id];
+        if (val && val.trim()) {
+          count++;
+          lines.push(`▪ [🍽️ 餐廳 ${r.dayBadge}] ${r.name}`);
+          lines.push(`  📝 備註：${val.trim()}`);
+          lines.push("");
+        }
+      });
+
+      // 彙整住宿安排備註
+      hotelsData.forEach(h => {
+        const val = notes[h.id];
+        if (val && val.trim()) {
+          count++;
+          lines.push(`▪ [🏨 住宿] ${h.name}`);
+          lines.push(`  📝 備註：${val.trim()}`);
+          lines.push("");
+        }
+      });
+
+      if (count === 0) {
+        showToast("目前尚未填寫任何自訂備註，請先在卡片下方輸入備註喔！");
+        return;
+      }
+
+      const fullText = lines.join("\n");
+      const tempArea = document.createElement("textarea");
+      tempArea.value = fullText;
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast(`✅ 已複製共 ${count} 筆行程備註，可直接貼到 LINE 群組！`);
+      } catch (e) {
+        showToast("⚠️ 複製失敗，請手動選取文字複製");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // 產生通用備註欄 HTML 元件
+    function buildNoteBoxHtml(noteKey, placeholderHint) {
+      const saved = getSavedNotes();
+      const currentVal = saved[noteKey] || "";
+      const hasContent = currentVal.trim().length > 0;
+      const escapedVal = currentVal
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      return `
+        <div class="mt-3 pt-3 border-t border-dashed border-slate-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="textarea-${noteKey}" class="text-xs font-black text-[#16335B] flex items-center gap-1 cursor-pointer">
+              <span>📝</span>
+              <span>行程備註</span>
+            </label>
+            <span id="status-${noteKey}" class="text-[11px] ${hasContent ? "font-bold text-emerald-600" : "font-medium text-slate-400"}">
+              ${hasContent ? "💾 已自動儲存" : "可點擊輸入備註"}
+            </span>
+          </div>
+          <textarea
+            id="textarea-${noteKey}"
+            rows="2"
+            oninput="handleNoteInput('${noteKey}', this.value)"
+            placeholder="${placeholderHint}"
+            class="note-textarea w-full rounded-xl bg-amber-50/70 border border-amber-200/80 px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 leading-relaxed"
+          >${escapedVal}</textarea>
+        </div>
+      `;
+    }
+
+    // ==================== 1. 完整 8 天 7 夜行程資料 ====================
     const itineraryData = [
       {
         day: "D1",
@@ -552,36 +713,44 @@
         subtitle: "抵達名古屋與市區漫步 • 宿：DEL style 納屋橋",
         events: [
           {
+            id: "ev_d1_1",
             time: "10:20 - 13:55",
             title: "星宇航空 JX1838（桃園機場 T1 ➔ 中部國際機場 T1）",
             desc: "第一組（3大1小）搭乘班機抵達名古屋，領取行李並啟用 eSIM。",
             address: "〒479-0881 愛知県常滑市セントレア1-1",
             hours: "航班時間 10:20 – 13:55",
+            noteHint: "💡 預設提示：確認推車機邊託運、eSIM 抵達日本後開啟漫遊、填妥 Visit Japan Web...",
             mapQuery: "Chubu Centrair International Airport"
           },
           {
+            id: "ev_d1_2",
             time: "14:30 - 15:30",
             title: "搭乘名鐵特急 μSKY 至名鐵名古屋站",
             desc: "車程約 28 分鐘，全車指定席設大型行李架（約 ¥1,430/人），直達名鐵名古屋站。",
             address: "〒450-0002 愛知県名古屋市中村区名駅1-2-1",
             hours: "全天班次密集（約每 30 分鐘一班）",
+            noteHint: "💡 預設提示：可於機場名鐵售票機購買 μSKY 指定席券（大人 ¥1,430 / 兒童半價）...",
             mapQuery: "Meitetsu Nagoya Station"
           },
           {
+            id: "ev_d1_3",
             time: "15:30 - 16:30",
-            title: "飯店 Check-in：名古屋納屋橋大和Roynet DEL style飯店",
-            desc: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel｜訂單 6259429030 (PIN 8239)，2間雙床連通房。",
+            title: "飯店 Check-in：DEL style Nagoya Nayabashi by Daiwa Roynet Hotel",
+            desc: "已預訂 2 間雙床連通房（訂單 6259429030 / PIN 8239），寄放行李後出發散步。",
             address: "〒460-0008 愛知県名古屋市中区栄1-2-27",
             hours: "入住 14:00 起 / 退房 11:00 前",
+            noteHint: "💡 預設提示：訂房代號 6259429030（PIN 8239），備註連通房需求...",
             mapQuery: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel"
           },
           {
+            id: "ev_d1_4",
             time: "18:00 - 20:00",
-            title: "晚餐：鰻う おか冨（Okafuji 鰻魚飯）",
-            desc: "名古屋榮區人氣鰻魚飯名店，肉質肥美炭香十足（建議提前預約）。",
-            address: "〒460-0008 愛知県名古屋市中区栄1-6-15 1F",
-            hours: "11:00–14:30、17:00–22:00",
-            mapQuery: "鰻う おか冨 名古屋市中区栄1-6-15"
+            title: "晚餐：鰻櫃 花岡（ひつまぶし花岡）",
+            desc: "榮區人氣排隊鰻魚飯名店，推薦梅花鰻魚三吃與特製茶泡飯高湯。",
+            address: "〒460-0008 愛知県名古屋市中区栄3-8-115 サンロード栄 2F",
+            hours: "11:00–14:30、18:00–22:00（週一公休）",
+            noteHint: "💡 預設提示：紀錄預約時間、想點的餐點（如梅花鰻魚三吃）、是否需兒童餐具...",
+            mapQuery: "ひつまぶし花岡 名古屋"
           }
         ]
       },
@@ -591,45 +760,55 @@
         subtitle: "日本樂高樂園 & 第二組抵達 • 宿：大吉屋 ONE",
         events: [
           {
+            id: "ev_d2_1",
             time: "08:00 - 09:30",
             title: "早餐：Bucyo Coffee（名古屋小倉紅豆吐司名店）",
             desc: "名駅南超人氣排隊喫茶店，必點現烤厚片小倉紅豆奶油吐司與手沖咖啡。",
             address: "〒450-0003 愛知県名古屋市中村区名駅南1-10-9 山善ビル 1F",
             hours: "07:15–17:00",
+            noteHint: "💡 預設提示：建議 08:00 前抵達避開排隊人潮，可加點黃豆粉奶油吐司...",
             mapQuery: "Bucyo Coffee 名古屋市中村区名駅南1-10-9"
           },
           {
+            id: "ev_d2_2",
             time: "09:30 - 10:30",
             title: "退房並移動行李至名古屋車站太閤通口 / 大吉屋 ONE",
-            desc: "退房後將行李移至名古屋車站太閤通口寄放（或先聯繫大吉屋 ONE 放行李，太閤通站 1 號出口有電梯步行 1 分鐘）。",
+            desc: "退房後先將行李移至名古屋車站太閤通口寄放（或聯繫大吉屋 ONE 放行李，太閤通站 1 號出口有電梯步行 1 分鐘）。",
             address: "〒453-0801 愛知県名古屋市中村区太閤1-19",
             hours: "置物櫃 24 小時 / 民宿 15:00 入住",
+            noteHint: "💡 預設提示：紀錄大型行李箱寄放位置（太閤通口投幣置物櫃編號或大吉屋入住密碼）...",
             mapQuery: "Taiko-dori Station"
           },
           {
+            id: "ev_d2_3",
             time: "10:30 - 17:00",
             title: "暢玩日本樂高樂園（LEGOLAND Japan）",
-            desc: "搭乘青波線至金城埠頭站（車程約 49 分鐘含轉乘步行，斟酌時間），暢玩超過 40 項親子遊樂設施。",
+            desc: "搭乘青波線至金城埠頭站（車程約 49 分鐘含轉乘步行，斟酌時間），暢玩超過 40 項親子設施。",
             address: "〒455-8605 愛知県名古屋市港区金城ふ頭2-2-1",
-            hours: "週一至週五 10:00–17:00（週六日 10:00–18:00）",
+            hours: "10:00–17:00",
+            noteHint: "💡 預設提示：電子門票 QR Code 截圖、記得帶人偶與工作人員交換 Minifigure...",
             mapQuery: "LEGOLAND Japan"
           },
           {
+            id: "ev_d2_4",
             time: "12:00 - 15:35",
             title: "【第二組 2長輩3成人】國泰航空 CX530 抵達 ➔ 會合入住大吉屋 ONE",
             desc: "12:00 桃園出發 ➔ 15:35 抵達中部國際機場，搭名鐵前往太閤通站 1 號出口「大吉屋 ONE」會合。",
             address: "〒453-0021 愛知県名古屋市中村区若宮町1-11-4",
             hours: "航班 12:00–15:35 / 包棟入住 15:00 起",
+            noteHint: "💡 預設提示：太閤通站 1 號出口有電梯，方便長輩拉行李步行 1 分鐘直達民宿...",
             mapQuery: "大吉屋 ONE 名古屋"
           },
           {
+            id: "ev_d2_5",
             time: "18:30 - 20:30",
             title: "晚餐：燒肉的和民 名駅店（焼肉の和民 名駅店）",
             desc: "全家族 9 人會合晚餐！特急列車軌道送餐超受孩子歡迎，出發前一個月開放線上訂位。",
-            address: "〒450-0002 愛知県名古屋市中村区名駅4-4-34 タクトビル 6・7F",
-            hours: "11:00–翌日 01:00",
+            address: "〒450-0002 愛知県名古屋市中村区名駅4-5-26 ユニモール桜ビル 4F",
+            hours: "11:00–23:00",
             linkText: "官網線上訂位",
             linkUrl: "https://yakiniku-watami.com/meieki4chome/",
+            noteHint: "💡 預設提示：記得於 2026/12/27 上網預約 9 人座位，填寫預約代號於此...",
             mapQuery: "焼肉の和民 名駅店"
           }
         ]
@@ -640,35 +819,43 @@
         subtitle: "包車一日遊：白川鄉合掌村 & 飛驒高山 • 宿：大吉屋 ONE",
         events: [
           {
+            id: "ev_d3_1",
             time: "08:00 - 08:30",
             title: "10人座包車自「大吉屋 ONE」出發",
             desc: "專車直達免轉車！全日包車用車時間 10 小時，務必於 20:00 前返回市區避免夜間加成。",
             address: "〒453-0021 愛知県名古屋市中村区若宮町1-11-4",
             hours: "包車用車 08:00 – 18:00 / 20:00 前返抵",
+            noteHint: "💡 預設提示：紀錄包車司機聯絡方式、車牌號碼及兒童安全座椅確認...",
             mapQuery: "大吉屋 ONE 名古屋"
           },
           {
+            id: "ev_d3_2",
             time: "10:30 - 13:00",
             title: "世界遺產「白川鄉合掌村」冬季雪景",
             desc: "漫步夢幻銀白合掌造聚落，可搭接駁車至天守閣展望台俯瞰雪景全景。",
             address: "〒501-5627 岐阜県大野郡白川村荻町",
             hours: "聚落全天開放（店鋪 09:00–17:00；民家園 09:00–16:00 週四公休）",
+            noteHint: "💡 預設提示：雪地路面濕滑，提醒長輩與小朋友穿防滑雪靴並使用防滑鞋套...",
             mapQuery: "Shirakawa-go"
           },
           {
+            id: "ev_d3_3",
             time: "14:00 - 16:30",
-            title: "漫步「飛驒高山老街（三町傳統建造物群保存地區）」＆飛驒牛午餐",
+            title: "漫步「飛驒高山老街（三町傳統建造物群保存地區）」＆飛驒牛料理",
             desc: "穿梭江戶時代木造老街，品嚐入口即化的飛驒牛握壽司、飛驒牛串燒與高山拉麵。",
             address: "〒506-0846 岐阜県高山市上三之町周邊",
             hours: "老街 24 小時開放，多數店鋪與餐廳 09:00–17:00",
+            noteHint: "💡 預設提示：必吃「こって牛」飛驒牛握壽司、伴手禮買飛驒娃娃猿寶寶...",
             mapQuery: "Sanmachi Suji Takayama"
           },
           {
+            id: "ev_d3_4",
             time: "19:30 - 21:00",
             title: "晚餐：矢場とん 名古屋駅エスカ店（矢場豬排 ESCA店）",
             desc: "返回名古屋站享用必吃名物「極上里肌鐵板味噌豬排」，濃郁赤味噌醬汁超下飯。",
             address: "〒453-0015 愛知県名古屋市中村区椿町6-9 エスカ地下街",
             hours: "11:00–21:30（L.O. 21:00）",
+            noteHint: "💡 預設提示：ESCA 地下街營業時間到 21:30，先去排隊點餐...",
             mapQuery: "矢場とん 名古屋駅エスカ店"
           }
         ]
@@ -679,43 +866,53 @@
         subtitle: "包車一日遊：牧歌之里玩雪 & 溫泉 • 宿：大吉屋 ONE",
         events: [
           {
+            id: "ev_d4_1",
             time: "08:30 - 09:00",
             title: "10人座包車自「大吉屋 ONE」出發前往岐阜ひるがの高原",
             desc: "專車直達岐阜高原玩雪勝地，長輩與小朋友無需搬運行李轉乘巴士。",
             address: "〒453-0021 愛知県名古屋市中村区若宮町1-11-4",
             hours: "08:30 準時出發（包車 10 小時制）",
+            noteHint: "💡 預設提示：隨身攜帶替換厚襪子、防水手套與暖暖包...",
             mapQuery: "大吉屋 ONE 名古屋"
           },
           {
+            id: "ev_d4_2",
             time: "10:00 - 14:30",
             title: "牧歌之里（ひるがの高原 牧歌の里）玩雪盆＆動物互動",
             desc: "盡情體驗雪盆滑雪、雪地橡皮艇、堆雪人，還能近距離餵食羊駝與小馬。",
             address: "〒501-5302 岐阜県郡上市高鷲町鷲見2756-2",
-            hours: "10:00–15:30（週二公休，週六 09:00–15:30）",
+            hours: "10:00–15:30",
+            noteHint: "💡 預設提示：園內可租借雪盆與玩雪用具，牧歌之里濃醇鮮奶霜淇淋必吃！",
             mapQuery: "Bokka no Sato"
           },
           {
+            id: "ev_d4_3",
             time: "14:30 - 16:00",
             title: "牧華溫泉（ひるがの高原 牧華温泉）泡湯放鬆",
-            desc: "玩雪後就近泡暖湯舒緩身心（⚠️ 註：Google Maps 近期顯示有臨時休館狀態，出發前建議再確認冬季營業公告）。",
-            address: "〒501-5302 岐阜県郡上市高鷲町鷲見2363-231",
-            hours: "14:00–21:00（出發前建議再確認冬季公告）",
+            desc: "玩雪後就近泡暖湯舒緩身心（⚠️ 註：出發前建議再確認冬季營業公告）。",
+            address: "〒501-5302 岐阜県郡上市高鷲町鷲見2363-395",
+            hours: "14:00–21:00（出發前再確認冬季營業日）",
+            noteHint: "💡 預設提示：備妥泡湯小毛巾與替換衣物（若遇休館可改去鄰近溫泉或提早返市區逛街）...",
             mapQuery: "ひるがの高原 牧華温泉"
           },
           {
+            id: "ev_d4_4",
             time: "16:30 - 18:30",
             title: "包車返回名古屋市區民宿休息",
             desc: "約 16:30 自高原啟程返回大吉屋 ONE 稍作休息，準備享用晚餐。",
             address: "〒453-0021 愛知県名古屋市中村区若宮町1-11-4",
             hours: "預計 18:30 前返抵市區",
+            noteHint: "💡 預設提示：返抵民宿先放好玩雪濕衣物與器材...",
             mapQuery: "大吉屋 ONE 名古屋"
           },
           {
+            id: "ev_d4_5",
             time: "19:30 - 21:00",
             title: "晚餐（預計 19:30）：炭焼うな富士 名古屋駅太閤口店",
             desc: "米其林必比登推薦「炭燒富士鰻魚 太閤口店」，外酥內嫩的頂級青鰻三吃。",
-            address: "〒453-0015 愛知県名古屋市中村区椿町15-10 名駅三交ビル 1F",
+            address: "〒453-0015 愛知県名古屋市中村区椿町7-1 OVA21 1F",
             hours: "11:00–22:00（L.O. 21:00）",
+            noteHint: "💡 預設提示：預計 19:30 用餐，紀錄訂位號碼與人數...",
             mapQuery: "炭焼うな富士 名古屋駅太閤口店"
           }
         ]
@@ -726,21 +923,25 @@
         subtitle: "名古屋港水族館 & 市區採買 • 宿：大吉屋 ONE",
         events: [
           {
+            id: "ev_d5_1",
             time: "09:30 - 15:30",
             title: "名古屋港水族館（Port of Nagoya Public Aquarium）",
             desc: "搭地下鐵名港線至名古屋港站｜重點表演：逆戟鯨（虎鯨）公開訓練 12:00 / 14:30（北館 3F 表演場，約 15 分鐘）、海豚表演與企鵝散步。",
             address: "〒455-0033 愛知県名古屋市港区港町1-3",
-            hours: "09:30–17:00（週一公休）",
+            hours: "09:30–17:00",
             linkText: "繁中官網與表演時刻表",
             linkUrl: "https://nagoyaaqua.jp/traditional-chinese/",
+            noteHint: "💡 預設提示：12:00 / 14:30 北館 3F 看逆戟鯨公開訓練（建議提早 20 分鐘佔位）...",
             mapQuery: "Port of Nagoya Public Aquarium"
           },
           {
+            id: "ev_d5_2",
             time: "16:30 - 20:00",
             title: "大須商店街或名古屋車站周邊採買藥妝與伴手禮",
             desc: "與大須巨大招財貓合影、品嚐排隊美食，或至名古屋站高島屋／藥妝店採購免稅品。",
             address: "〒460-0011 愛知県名古屋市中区大須2～3丁目",
             hours: "多數商店 10:00–20:00",
+            noteHint: "💡 預設提示：寫下必買藥妝、蝦餅（坂角總本舖）、青蛙饅頭伴手禮清單（免稅記得帶護照正本）...",
             mapQuery: "Osu Shopping Street"
           }
         ]
@@ -751,35 +952,43 @@
         subtitle: "分組行動：先返台 vs. 前往鈴鹿賽道",
         events: [
           {
+            id: "ev_d6_1",
             time: "10:00",
             title: "全員退房離開包棟民宿「大吉屋 ONE」",
             desc: "整理行李辦理退房，兩組成員正式分組展開各自後續行程。",
             address: "〒453-0021 愛知県名古屋市中村区若宮町1-11-4",
             hours: "10:00 前完成退房",
+            noteHint: "💡 預設提示：退房前檢查充電器、護照與小朋友隨身玩具是否遺漏...",
             mapQuery: "大吉屋 ONE 名古屋"
           },
           {
+            id: "ev_d6_2",
             time: "11:00 - 19:10",
-            title: "【分組 1（2長輩3成人）】順遊常滑市 ➔ 16:40 國泰 CX531 返台",
+            title: "【第二組（2長輩3成人）】順遊常滑市 ➔ 16:40 國泰 CX531 返台",
             desc: "上午市區自由活動或順遊招財貓故鄉「常滑市」，13:30 搭名鐵赴中部機場，搭乘 16:40 CX531 返台（19:10 抵達桃園）。",
             address: "〒479-0881 愛知県常滑市セントレア1-1",
             hours: "13:30 前往機場 / 16:40 起飛",
+            noteHint: "💡 預設提示：常滑站有大型置物櫃可寄放行李，逛陶瓷散步道拍巨大招財貓 TOKONYAN...",
             mapQuery: "Tokoname Pottery Footpath"
           },
           {
+            id: "ev_d6_3",
             time: "08:30 - 10:00",
-            title: "【分組 2（3大1小）】早餐：コンパル サンロード店（Konparu Sun Road店）",
+            title: "【第一組（3大1小）】早餐：コンパル サンロード店（Konparu Sunroad）",
             desc: "名古屋老字號喫茶店，必點現炸金黃酥脆「炸蝦三明治（エビフライサンド）」與冰咖啡。",
-            address: "〒450-0002 愛知県名古屋市中村区名駅4-7-25先 サンロード地下街",
-            hours: "08:00–21:00",
+            address: "〒450-0002 愛知県名古屋市中村区名駅4-7-25 名駅地下街サンロード",
+            hours: "08:00–19:00",
+            noteHint: "💡 預設提示：位於名駅地下街 Sunroad，招牌炸蝦三明治可外帶在近鐵車上吃也很方便...",
             mapQuery: "コンパル サンロード店"
           },
           {
+            id: "ev_d6_4",
             time: "11:30 - 21:00",
-            title: "【分組 2（3大1小）】入住鈴鹿賽道飯店 Suzuka Circuit Hotel",
-            desc: "搭近鐵至「白子站」轉三重交通巴士（或自駕）前往鈴鹿，14:00 入住（登錄 ID：5CUM0WTS），19:30 享用自助晚餐（含早餐與 1 日遊樂園護照）。",
+            title: "【第一組（3大1小）】入住鈴鹿賽道飯店 Suzuka Circuit Hotel",
+            desc: "搭近鐵急行至「白子站」轉三重交通巴士（或自駕）前往鈴鹿，14:00 入住（登錄 ID：5CUM0WTS），19:30 享用自助晚餐（含早餐與 1 日遊樂園護照）。",
             address: "〒510-0201 三重県鈴鹿市稲生町7992",
             hours: "入住 14:00 起 / 自助晚餐 19:30",
+            noteHint: "💡 預設提示：登錄 ID：5CUM0WTS，19:30 飯店自助晚餐，先領取翌日遊樂園通行護照...",
             mapQuery: "Suzuka Circuit Hotel"
           }
         ]
@@ -787,22 +996,26 @@
       {
         day: "D7",
         date: "2027/02/01 (一)",
-        subtitle: "鈴鹿賽道樂園暢玩 & 返回名古屋（分組 2）",
+        subtitle: "鈴鹿賽道樂園暢玩 & 返回名古屋（第一組）",
         events: [
           {
+            id: "ev_d7_1",
             time: "10:00 - 16:30",
             title: "鈴鹿賽道樂園暢玩（Suzuka Circuit Park）",
-            desc: "憑住宿護照入園！熱門預約制設施「Circuit Challenger 賽道挑戰者」（¥2,000/車）務必於出發前一個月（約 1/1）線上搶位預約。",
+            desc: "憑住宿護照入園！熱門預約制設施「Circuit Challenger 賽道挑戰者」（每車 ¥2,000）務必於出發前一個月（約 1/1）線上搶位預約。",
             address: "〒510-0295 三重県鈴鹿市稲生町7992",
             hours: "當日營業時間 10:00–16:30",
+            noteHint: "💡 預設提示：紀錄賽道挑戰者預約場次時段與 QR Code，房客可享提早入園禮遇...",
             mapQuery: "Suzuka Circuit Park"
           },
           {
+            id: "ev_d7_2",
             time: "16:30 - 19:00",
             title: "返回名古屋入住「Comfort Hotel ERA Nagoya Meiekiminami」",
             desc: "閉園後搭車返回名古屋市區，入住名古屋名站南凱富酒店（Booking 確認碼：6691984663）。",
             address: "〒450-0003 愛知県名古屋市中村区名駅南1-14-16",
             hours: "入住 15:00 起 / 退房 10:00 前",
+            noteHint: "💡 預設提示：Booking 確認碼 6691984663，晚間可至名古屋站地下街或附近居酒屋晚餐...",
             mapQuery: "Comfort Hotel ERA Nagoya Meiekiminami"
           }
         ]
@@ -810,51 +1023,60 @@
       {
         day: "D8",
         date: "2027/02/02 (二)",
-        subtitle: "市區早午餐、伴手禮與星宇航空返台（分組 2）",
+        subtitle: "市區早午餐、伴手禮與星宇航空返台（第一組）",
         events: [
           {
+            id: "ev_d8_1",
             time: "08:00 - 09:30",
-            title: "早餐：つばめパン＆Milk 名駅店（燕子麵包＆Milk 名站店）",
+            title: "早餐：燕子麵包 Tsubame Bread & Milk 名駅店（つばめパン＆Milk）",
             desc: "退房寄放行李後早起享用天然酵母吐司與招牌滑嫩歐姆蛋三明治，避開排隊人潮。",
-            address: "〒450-0002 愛知県名古屋市中村区名駅4-26-25 メイフィス名駅 1F",
+            address: "〒450-0002 愛知県名古屋市中村区名駅4-26-25 メイフィス名駅ビル 1F",
             hours: "08:00–20:00",
+            noteHint: "💡 預設提示：必點「滑嫩歐姆蛋三明治（オムレツサンド）」與小倉紅豆奶油吐司...",
             mapQuery: "つばめパン＆Milk 名駅店"
           },
           {
+            id: "ev_d8_2",
             time: "10:00 - 15:30",
             title: "市區最後採買伴手禮 ＆ 常滑市散策",
             desc: "於名古屋車站高島屋／名鐵百貨採買伴手禮，或提早搭車前往常滑市 AEON Mall / 陶瓷散步道走走。",
             address: "〒479-0882 愛知県常滑市りんくう町2-20-3",
             hours: "百貨與商場多為 10:00–20:00",
+            noteHint: "💡 預設提示：補齊最後未買到的伴手禮，注意液體類物品需放入託運行李...",
             mapQuery: "AEON Mall Tokoname"
           },
           {
-            time: "16:00 - 22:15",
+            id: "ev_d8_3",
+            time: "16:00 - 23:15",
             title: "抵達中部國際機場 T1 ➔ 19:40 星宇航空 JX839 返台",
-            desc: "16:00 前抵達中部機場辦理託運與免稅採買，19:40 起飛，22:15 平安抵達桃園機場 T1！",
+            desc: "16:00 前抵達中部機場辦理託運與免稅採買，19:40 起飛，23:15 平安抵達桃園機場 T1！",
             address: "〒479-0881 愛知県常滑市セントレア1-1",
-            hours: "16:00 前報到 / 19:40 起飛 – 22:15 抵達",
+            hours: "16:00 前報到 / 19:40 起飛 – 23:15 抵達",
+            noteHint: "💡 預設提示：中部機場 4F 藍天城有多間名古屋名店與蝦餅伴手禮店可最後衝刺...",
             mapQuery: "Chubu Centrair International Airport"
           }
         ]
       }
     ];
 
-    // 2. 獨立「🍽️ 餐廳總覽」7 間完整資料庫
+    // ==================== 2. 獨立「🍽️ 餐廳總覽」7 間完整資料庫 ====================
     const restaurantsData = [
       {
+        id: "rest_1",
         category: "unagi",
         catLabel: "🍱 鰻魚飯",
         dayBadge: "D1 1/26 晚餐",
-        name: "鰻う おか冨（Okafuji 鰻魚飯）",
-        jpName: "鰻う おか冨",
-        address: "〒460-0008 愛知県名古屋市中区栄1-6-15 1F",
-        hours: "11:00–14:30、17:00–22:00",
-        note: "納屋橋飯店步行可達的名古屋鰻魚飯名店，外皮酥香、醬汁醇厚，建議提前預約。",
+        name: "鰻櫃 花岡（ひつまぶし花岡）",
+        jpName: "ひつまぶし花岡",
+        address: "〒460-0008 愛知県名古屋市中区栄3-8-115 サンロード栄 2F",
+        hours: "11:00–14:30、18:00–22:00（週一公休）",
+        note: "榮區超人氣鰻魚飯名店，招牌梅花鰻魚三吃搭配特製梅子茶泡飯清爽解膩。",
+        noteHint: "💡 預設提示：紀錄預計抵達排隊時間、想點的鰻魚三吃份量...",
         bookingUrl: "",
-        mapQuery: "鰻う おか冨 名古屋市中区栄1-6-15"
+        mapQuery: "ひつまぶし花岡 名古屋"
       },
       {
+        id: "rest_2",
         category: "breakfast",
         catLabel: "☕ 早餐咖啡",
         dayBadge: "D2 1/27 早餐",
@@ -863,22 +1085,26 @@
         address: "〒450-0003 愛知県名古屋市中村区名駅南1-10-9 山善ビル 1F",
         hours: "07:15–17:00",
         note: "超人氣名古屋式早餐！必點自家製小倉紅豆泥搭配厚切烤吐司與鮮奶油，建議早起前往。",
+        noteHint: "💡 預設提示：推薦小倉紅豆奶油厚片＋黃豆粉奶油雙拼...",
         bookingUrl: "",
         mapQuery: "Bucyo Coffee 名古屋市中村区名駅南1-10-9"
       },
       {
+        id: "rest_3",
         category: "meat",
         catLabel: "🥩 燒肉與豬排",
         dayBadge: "D2 1/27 晚餐（9人會合）",
         name: "燒肉的和民 名駅店",
         jpName: "焼肉の和民 名駅店",
-        address: "〒450-0002 愛知県名古屋市中村区名駅4-4-34 タクトビル 6・7F",
-        hours: "11:00–翌日 01:00",
+        address: "〒450-0002 愛知県名古屋市中村区名駅4-5-26 ユニモール桜ビル 4F",
+        hours: "11:00–23:00",
         note: "適合全家族 9 人聚餐，採用特急軌道自動送餐，出發前一個月開放官網線上訂位。",
+        noteHint: "💡 預設提示：2026/12/27 開放線上預約，紀錄訂位時間與預約號碼...",
         bookingUrl: "https://yakiniku-watami.com/meieki4chome/",
         mapQuery: "焼肉の和民 名駅店"
       },
       {
+        id: "rest_4",
         category: "meat",
         catLabel: "🥩 燒肉與豬排",
         dayBadge: "D3 1/28 晚餐",
@@ -887,50 +1113,58 @@
         address: "〒453-0015 愛知県名古屋市中村区椿町6-9 エスカ地下街",
         hours: "11:00–21:30（L.O. 21:00）",
         note: "名古屋靈魂美食味噌豬排代表，推薦招牌「極上鐵板里肌味噌豬排」，位於車站地下街超方便。",
+        noteHint: "💡 預設提示：鐵板味噌豬排上桌時醬汁會滋滋作響，記得用紙圍兜...",
         bookingUrl: "",
         mapQuery: "矢場とん 名古屋駅エスカ店"
       },
       {
+        id: "rest_5",
         category: "unagi",
         catLabel: "🍱 鰻魚飯",
         dayBadge: "D4 1/29 晚餐（預計 19:30）",
         name: "炭焼うな富士 名古屋駅太閤口店",
         jpName: "炭焼うな富士 名古屋駅太閤口店",
-        address: "〒453-0015 愛知県名古屋市中村区椿町15-10 名駅三交ビル 1F",
+        address: "〒453-0015 愛知県名古屋市中村区椿町7-1 OVA21 1F",
         hours: "11:00–22:00（L.O. 21:00）",
         note: "榮獲米其林必比登推薦的名店，高溫炭火直烤頂級青鰻，鰻魚三吃與肝燒皆為必點。",
+        noteHint: "💡 預設提示：預計 19:30 用餐，紀錄預約代號...",
         bookingUrl: "",
         mapQuery: "炭焼うな富士 名古屋駅太閤口店"
       },
       {
+        id: "rest_6",
         category: "breakfast",
         catLabel: "☕ 早餐咖啡",
-        dayBadge: "D6 1/31 早餐（分組 2）",
-        name: "コンパル サンロード店（Konparu Sun Road店）",
+        dayBadge: "D6 1/31 早餐（第一組）",
+        name: "コンパル サンロード店（Konparu Sunroad）",
         jpName: "コンパル サンロード店",
-        address: "〒450-0002 愛知県名古屋市中村区名駅4-7-25先 サンロード地下街",
-        hours: "08:00–21:00",
+        address: "〒450-0002 愛知県名古屋市中村区名駅4-7-25 名駅地下街サンロード",
+        hours: "08:00–19:00",
         note: "創業超過 70 年的名古屋老字號喫茶店，現炸金黃酥脆「炸蝦三明治」搭配特製冰咖啡最經典。",
+        noteHint: "💡 預設提示：必點炸蝦三明治（エビフライサンド），可內用或外帶...",
         bookingUrl: "",
         mapQuery: "コンパル サンロード店"
       },
       {
+        id: "rest_7",
         category: "breakfast",
         catLabel: "☕ 早餐咖啡",
-        dayBadge: "D8 2/02 早餐（分組 2）",
-        name: "つばめパン＆Milk 名駅店（燕子麵包＆Milk 名站店）",
+        dayBadge: "D8 2/02 早餐（第一組）",
+        name: "燕子麵包 Tsubame Bread & Milk 名駅店",
         jpName: "つばめパン＆Milk 名駅店",
-        address: "〒450-0002 愛知県名古屋市中村区名駅4-26-25 メイフィス名駅 1F",
+        address: "〒450-0002 愛知県名古屋市中村区名駅4-26-25 メイフィス名駅ビル 1F",
         hours: "08:00–20:00",
         note: "主打北海道美瑛小麥天然酵母吐司，招牌「厚切滑嫩歐姆蛋三明治」與小倉紅豆奶油吐司人氣爆棚。",
+        noteHint: "💡 預設提示：08:00 開店即前往，避開排隊人潮...",
         bookingUrl: "",
         mapQuery: "つばめパン＆Milk 名駅店"
       }
     ];
 
-    // 3. 完整 4 間住宿資料（含日本地址、入住/退房、訂單確認碼/房型與地圖）
+    // ==================== 3. 完整 4 間住宿資料 ====================
     const hotelsData = [
       {
+        id: "hotel_1",
         nights: "D1｜2027/01/26 (二) • 1 晚",
         who: "第一組（3大1小）",
         name: "名古屋納屋橋大和Roynet DEL style飯店",
@@ -938,10 +1172,12 @@
         address: "〒460-0008 愛知県名古屋市中区栄1-2-27",
         hours: "入住 14:00 起 / 退房 11:00 前",
         code: "Booking 確認碼：6259429030（PIN 8239）",
-        details: "已預訂 2 間雙床連通房，鄰近地鐵伏見站與納屋橋商圈，步行可達鰻う おか冨。",
+        details: "已預訂 2 間雙床連通房，鄰近地鐵伏見站與納屋橋商圈。",
+        noteHint: "💡 預設提示：紀錄房號、早餐加購或行李寄放資訊...",
         mapQuery: "DEL style Nagoya Nayabashi by Daiwa Roynet Hotel"
       },
       {
+        id: "hotel_2",
         nights: "D2–D5｜2027/01/27 (三) – 01/31 (日) • 4 晚",
         who: "全家族 9 人包棟",
         name: "大吉屋 ONE（整棟包棟民宿）",
@@ -950,33 +1186,38 @@
         hours: "入住 15:00 起 / 退房 10:00 前",
         code: "全棟包棟 • 地鐵太閤通站 1 號出口（有電梯）步行 1 分鐘",
         details: "長輩與嬰兒推車進出最輕鬆，D3–D4 10人座包車可直接於民宿門口上下車。",
+        noteHint: "💡 預設提示：紀錄大門電子鎖密碼、Wi-Fi 帳號密碼及垃圾分類規定...",
         mapQuery: "大吉屋 ONE 名古屋"
       },
       {
+        id: "hotel_3",
         nights: "D6｜2027/01/31 (日) – 02/01 (一) • 1 晚",
-        who: "僅分組 2（3大1小）",
+        who: "僅第一組（3大1小）",
         name: "鈴鹿賽道飯店",
         enName: "Suzuka Circuit Hotel",
         address: "〒510-0201 三重県鈴鹿市稲生町7992",
         hours: "入住 14:00 起 / 退房 11:00 前",
         code: "登錄 ID：5CUM0WTS",
         details: "含 19:30 自助晚餐、翌晨自助早餐及鈴鹿賽道樂園 1 日遊樂園護照。",
+        noteHint: "💡 預設提示：登錄 ID 5CUM0WTS，別忘了使用房客專屬天然溫泉設施...",
         mapQuery: "Suzuka Circuit Hotel"
       },
       {
+        id: "hotel_4",
         nights: "D7｜2027/02/01 (一) – 02/02 (二) • 1 晚",
-        who: "僅分組 2（3大1小）",
+        who: "僅第一組（3大1小）",
         name: "名古屋名站南凱富酒店",
         enName: "Comfort Hotel ERA Nagoya Meiekiminami",
         address: "〒450-0003 愛知県名古屋市中村区名駅南1-14-16",
         hours: "入住 15:00 起 / 退房 10:00 前",
         code: "Booking 確認碼：6691984663",
         details: "2 間標準雙人房，鄰近名古屋站南側商圈，隔日早起吃燕子麵包與搭車赴機場超便利。",
+        noteHint: "💡 預設提示：Booking 確認碼 6691984663，免費迎賓飲品吧可使用...",
         mapQuery: "Comfort Hotel ERA Nagoya Meiekiminami"
       }
     ];
 
-    // 4. 行李清單資料
+    // ==================== 4. 行李清單資料 ====================
     const packingCategories = [
       {
         title: "🛂 證件與重要文件",
@@ -1015,7 +1256,7 @@
       }
     ];
 
-    // 5. 預算明細資料（單人基準）
+    // ==================== 5. 預算明細資料（單人基準） ====================
     const budgetItems = [
       {
         category: "🎟️ 景點門票與體驗",
@@ -1045,7 +1286,7 @@
         jpy: 32000,
         twd: 7080,
         notes: [
-          "鰻魚飯（鰻う おか冨 / 炭焼うな富士）：約 ¥4,500–¥5,500/餐",
+          "鰻魚飯（鰻櫃花岡 / 炭焼うな富士）：約 ¥4,500–¥5,500/餐",
           "飛驒牛料理＆高山老街小吃：約 ¥4,000",
           "燒肉的和民、矢場豬排、車站美食街：約 ¥10,000",
           "Bucyo Coffee、コンパル、燕子麵包與飲料：約 ¥12,500"
@@ -1053,7 +1294,7 @@
       }
     ];
 
-    // ==================== 渲染每日行程（每張卡片皆含地址、營業時間徽章與地圖鈕） ====================
+    // ==================== 渲染每日行程（含地址、營業時間、地圖鈕與專屬備註欄） ====================
     function renderItinerary(selectedDay = "D1") {
       const container = document.getElementById("itinerary-container");
       const list = selectedDay === "ALL"
@@ -1076,6 +1317,8 @@
                 <span>📍</span><span>開啟地圖</span>
               </a>`
             : "";
+
+          const noteBoxHtml = buildNoteBoxHtml(ev.id, ev.noteHint || "點擊輸入此行程的專屬備註...");
 
           return `
             <div class="itinerary-card p-4 sm:p-5">
@@ -1107,6 +1350,9 @@
                 ${mapBtnHtml}
                 ${linkBtnHtml}
               </div>
+
+              <!-- 互動式 📝 行程備註欄 -->
+              ${noteBoxHtml}
             </div>
           `;
         }).join("");
@@ -1139,7 +1385,7 @@
       renderItinerary(day);
     }
 
-    // ==================== 渲染獨立「🍽️ 餐廳總覽」分頁 ====================
+    // ==================== 渲染獨立「🍽️ 餐廳總覽」分頁（含專屬備註欄） ====================
     function renderRestaurants(cat = "ALL") {
       const container = document.getElementById("restaurants-container");
       const list = cat === "ALL"
@@ -1153,6 +1399,8 @@
               <span>📅</span><span>線上訂位官網</span>
             </a>`
           : "";
+
+        const noteBoxHtml = buildNoteBoxHtml(r.id, r.noteHint || "點擊輸入想點的招牌菜色或訂位代號...");
 
         return `
           <div class="itinerary-card p-4 sm:p-5">
@@ -1183,6 +1431,9 @@
               </a>
               ${bookingBtnHtml}
             </div>
+
+            <!-- 互動式 📝 餐廳備註欄 -->
+            ${noteBoxHtml}
           </div>
         `;
       }).join("");
@@ -1199,11 +1450,12 @@
       renderRestaurants(cat);
     }
 
-    // ==================== 渲染住宿卡片 ====================
+    // ==================== 渲染住宿卡片（含專屬備註欄） ====================
     function renderHotels() {
       const container = document.getElementById("hotels-container");
       container.innerHTML = hotelsData.map(h => {
         const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.mapQuery)}`;
+        const noteBoxHtml = buildNoteBoxHtml(h.id, h.noteHint || "點擊輸入房號、大門密碼或住宿備註...");
         return `
           <div class="itinerary-card p-5">
             <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
@@ -1232,13 +1484,16 @@
                 <span>📍</span><span>開啟地圖</span>
               </a>
             </div>
+
+            <!-- 互動式 📝 住宿備註欄 -->
+            ${noteBoxHtml}
           </div>
         `;
       }).join("");
     }
 
     // ==================== 渲染與保存行李清單 ====================
-    const STORAGE_KEY = "nagoya_2027_packing_v3";
+    const STORAGE_KEY = "nagoya_2027_packing_v4";
 
     function getSavedChecklist() {
       try {
@@ -1341,12 +1596,12 @@
 
     // ==================== Snoopy & Olaf 點擊互動彩蛋 ====================
     const mascotQuotes = [
+      "每張景點卡片下方都有「📝 行程備註欄」，輸入後會自動儲存喔！✨",
       "Olaf 最愛在牧歌之里玩雪盆與吃雪地甜點了！⛄",
       "白川鄉合掌村的雪景就像童話故事一樣浪漫 ❄️",
       "提醒：約 2027/1/1 要記得線上搶鈴鹿賽道挑戰者預約喔 🏎️",
       "提醒：2027/1/14 扣款前要記得去取消今池站 Airbnb 備案喔 ✨",
-      "太閤通站 1 號出口有電梯，推車跟大行李進出最輕鬆 🧳",
-      "鰻魚飯、Bucyo Coffee、矢場豬排、燕子麵包全都要吃到！🍱"
+      "點擊右上角「📋 匯出備註」就能一鍵貼到 LINE 群組分享給家人！📱"
     ];
     let quoteIdx = 0;
 
